@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Ask the Right Expert · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Ask the Right Expert</h1><p>November Camp — Day 11 · November 25</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day11.html">← November Camp — Day 11</a></p><p><a href="https://www.kaggle.com/competitions/nlp2-ask-the-right-expert">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/nlp2-ask-the-right-expert/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Thousands of questions, ten experts. Send every question to the right one.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">6,000</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A question and answer website gets thousands of questions every day. Each question must go to the right expert.
+There are 10 experts, one for each topic: health, sports, computers, and so on. A person who sends the questions
+by hand is too slow.</p>
+<p>Your job is to build a model that reads one question (its title, its text and the best answer it got) and says
+which of the <strong>10 experts</strong> (<code>0</code> to <code>9</code>) should get it.</p>
+<p>This is <strong>text classification</strong>: a few English texts in, one of ten labels out.</p>
+<h2>Data overview</h2>
+<ul>
+<li><strong>20,000 train questions</strong> with the label.</li>
+<li><strong>6,000 test questions</strong> without the label.</li>
+</ul>
+<p>Every question has three text fields:</p>
+<ul>
+<li><code>title</code>: the short question line the user typed.</li>
+<li><code>question</code>: more details. This field is <strong>empty for about 45% of the questions</strong> (the title says it all).</li>
+<li><code>answer</code>: the best answer the question got.</li>
+</ul>
+<p>The 10 experts (labels):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>label</th>
+<th>expert topic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Society &amp; Culture</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Science &amp; Mathematics</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Health</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Education &amp; Reference</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Computers &amp; Internet</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sports</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Business &amp; Finance</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Entertainment &amp; Music</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Family &amp; Relationships</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Politics &amp; Government</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every topic has exactly 2,000 train questions and 600 test questions. No question appears twice, and no question
+appears in both train and test. The texts are written by many users: spelling mistakes and slang are normal. The
+ids are random: the number in an id and the order of the rows say nothing about the label.</p>
+<h2>How to load the files</h2>
+<pre><code class="language-python">import glob
+import pandas as pd
+
+DATA = &quot;/kaggle/input/nlp2-ask-the-right-expert&quot;
+find = lambda name: sorted(glob.glob(f&quot;{DATA}/**/{name}&quot;, recursive=True))[0]
+train = pd.read_csv(find(&quot;train.csv&quot;), keep_default_na=False)   # id, title, question, answer, label
+test = pd.read_csv(find(&quot;test.csv&quot;), keep_default_na=False)     # id, title, question, answer
+
+row = train.iloc[0]
+print(row.title, &quot;-&gt;&quot;, row.label)
+</code></pre>
+<p><code>keep_default_na=False</code> reads an empty field as empty text <code>&quot;&quot;</code> (not as <code>NaN</code>).</p>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td><code>id, title, question, answer, label</code></td>
+<td>20,000</td>
+<td>train questions with their label (0 to 9)</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>id, title, question, answer</code></td>
+<td>6,000</td>
+<td>test questions, you predict the label</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, label</code></td>
+<td>6,000</td>
+<td>the submission format (every question gets label 0)</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>loads the data and writes a valid submission (no model)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/nlp2-ask-the-right-expert/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, label</code> and one row for every test question. <code>label</code> is a whole number from
+<code>0</code> to <code>9</code>.</p>
+<p>The score is <strong>accuracy</strong>: the share of test questions with the right label. Higher is better. The leaderboard
+shows it as a fraction (0.70 means 70%).</p>
+<p>The public leaderboard uses 30% of the test questions. The private leaderboard uses the other 70% and decides the
+final ranking. Both parts have the same number of questions per topic. Choose your final submissions yourself.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>Individual work. No help from other people.</li>
+<li>No LLM assistants, chatbots or code copilots (ChatGPT, Gemini, Copilot, Claude and the like).</li>
+<li>No external data: no other questions or text datasets of any kind, and no labelling of test questions by hand.</li>
+<li>No generative LLMs and no LLM APIs (no GPT, Llama, Gemini, Qwen and the like), also not to label, rewrite or
+create text.</li>
+<li>Allowed models:
+<ul>
+<li>anything from scikit-learn (for example TF-IDF, logistic regression, naive Bayes, SVM, trees), trained on the
+given data;</li>
+<li>pretrained text encoders from Hugging Face <strong>up to base size</strong> (about 125 million parameters or fewer):
+BERT-family models (for example <code>bert-base-uncased</code>, <code>distilbert-base-uncased</code>, <code>roberta-base</code>,
+<code>distilroberta-base</code>, <code>google/electra-small-discriminator</code>) and sentence-transformers models (for example
+<code>sentence-transformers/all-MiniLM-L6-v2</code>, <code>sentence-transformers/all-mpnet-base-v2</code>). You may use them frozen
+or fine-tune them on the train questions.</li>
+<li>Not allowed: models that were already fine-tuned to sort texts into topics.</li>
+</ul>
+</li>
+<li>Work in Kaggle Notebooks. A GPU is available. Internet is on, so you can download the allowed models.</li>
+</ul>
+<h2>Baseline</h2>
+<p>The baseline is the sample submission: it gives every test question label <code>0</code> (all topics have the same number of
+train questions, so the smallest label is used).</p>
+<p>It scores <strong>0.1000</strong> on the public leaderboard and <strong>0.1000</strong> on the private one.</p>
+<h2>Hints</h2>
+<ol>
+<li>Start simple. Join the three fields into one text, turn it into TF-IDF numbers and train a logistic regression.
+How good is it? Which words get the largest weights for each expert?</li>
+<li>Which field helps most? Train one model on the title only, one on the question only, one on the answer only.
+Compare them on a validation set. Remember that the question field is often empty.</li>
+<li>Give every field its own TF-IDF and put the blocks side by side. A word in the title can then get a different
+weight than the same word in the answer.</li>
+<li>Keep a validation set (part of the train questions) and use it to choose your settings. The public leaderboard
+has only 1,800 questions, and the private leaderboard decides the ranking.</li>
+<li>A pretrained sentence encoder turns a title into a vector. A logistic regression on these vectors is fast to
+try. Can you combine its probabilities with the ones of your TF-IDF model?</li>
+<li>Look at the confusion matrix. Which experts get mixed up? Would a person always know the right one?</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

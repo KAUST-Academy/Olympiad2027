@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Pets Behind Bad Cameras · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Pets Behind Bad Cameras</h1><p>November Camp — Day 9 · November 23</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day9.html">← November Camp — Day 9</a></p><p><a href="https://www.kaggle.com/competitions/cv1-pets-behind-bad-cameras">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/cv1-pets-behind-bad-cameras/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Name the breed of a cat or dog from a cheap camera photo. Train on clean photos, get tested on bad ones.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">2,664</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A pet shelter wants to know the breed of every new cat and dog that arrives. For the shelter's website, the staff
+once took good photos of many animals with a good camera, and wrote down the breed of each one.</p>
+<p>Now the shelter uses cheap cameras: an old webcam at the door, a phone with a scratched lens, a camera in a dark
+room. Their photos are worse. Your job is to build a model that names the breed of a pet from one of these
+bad-camera photos.</p>
+<p>This is <strong>image classification under distribution shift</strong>: you train on good photos and you are tested on bad ones.</p>
+<h2>Data overview</h2>
+<ul>
+<li><strong>4,495 train photos</strong> with the breed. They come from good cameras: they are clean.</li>
+<li><strong>2,664 test photos</strong> without the breed. They come from the bad cameras.</li>
+</ul>
+<p>Every test photo has exactly one problem, at a moderate strength. Examples: noise, blur, bad light. There are
+<strong>other kinds of problems as well, and they are not listed here</strong>. Every kind of problem appears about equally
+often in the test set. You do <strong>not</strong> get any labelled bad-camera photos: no photo with a breed label has a
+problem. Think about how to prepare your model for photos you cannot see in training.</p>
+<p>Every photo shows one cat or one dog. The short side of every photo is 224 pixels (JPEG). No animal photo appears
+in both train and test. The ids are random: the number in an id and the order of the rows say nothing about the
+breed.</p>
+<h2>The 37 breeds</h2>
+<p><code>classes.csv</code> gives the number (<code>label</code>, 0 to 36) and the name (<code>breed</code>) of every breed.</p>
+<ul>
+<li>12 cat breeds: Abyssinian, Bengal, Birman, Bombay, British Shorthair, Egyptian Mau, Maine Coon, Persian,
+Ragdoll, Russian Blue, Siamese, Sphynx.</li>
+<li>25 dog breeds: American Bulldog, American Pit Bull Terrier, Basset Hound, Beagle, Boxer, Chihuahua,
+English Cocker Spaniel, English Setter, German Shorthaired, Great Pyrenees, Havanese, Japanese Chin, Keeshond,
+Leonberger, Miniature Pinscher, Newfoundland, Pomeranian, Pug, Saint Bernard, Samoyed, Scottish Terrier,
+Shiba Inu, Staffordshire Bull Terrier, Wheaten Terrier, Yorkshire Terrier.</li>
+</ul>
+<p>The training set has 112 to 122 photos of every breed. The test set has 72 photos of every breed.</p>
+<h2>How to load the files</h2>
+<p>Kaggle may show <code>train_photos.zip</code> and <code>test_photos.zip</code> as folders of photos or as zip files. This code works
+for both. <code>load_photo(id)</code> works for train and test photos (the ids never repeat).</p>
+<pre><code class="language-python">import os, io, glob, zipfile
+import pandas as pd
+from PIL import Image
+
+DATA = &quot;/kaggle/input/cv1-pets-behind-bad-cameras&quot;
+find = lambda name: sorted(glob.glob(f&quot;{DATA}/**/{name}&quot;, recursive=True))[0]
+train = pd.read_csv(find(&quot;train.csv&quot;))        # id, label
+test = pd.read_csv(find(&quot;test.csv&quot;))          # id
+classes = pd.read_csv(find(&quot;classes.csv&quot;))    # label, breed
+
+jpgs = glob.glob(f&quot;{DATA}/**/P*.jpg&quot;, recursive=True)
+if jpgs:                                       # Kaggle unpacked the zips into folders
+    PHOTO_PATH = {os.path.basename(p)[:-4]: p for p in jpgs}
+    def load_photo(pid):
+        return Image.open(PHOTO_PATH[pid]).convert(&quot;RGB&quot;)
+else:                                          # the zip files themselves
+    PHOTO_ZIP = {}
+    for z in [zipfile.ZipFile(find(&quot;train_photos.zip&quot;)), zipfile.ZipFile(find(&quot;test_photos.zip&quot;))]:
+        for name in z.namelist():
+            if name.endswith(&quot;.jpg&quot;):
+                PHOTO_ZIP[os.path.basename(name)[:-4]] = (z, name)
+    def load_photo(pid):
+        z, name = PHOTO_ZIP[pid]
+        return Image.open(io.BytesIO(z.read(name))).convert(&quot;RGB&quot;)
+
+row = train.iloc[0]
+print(row.id, &quot;is a&quot;, classes.breed[row.label])
+load_photo(row.id)                             # shows the photo in a notebook
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td><code>id, label</code></td>
+<td>4,495</td>
+<td>train photos with their breed number</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>id</code></td>
+<td>2,664</td>
+<td>test photos, you predict the breed number</td>
+</tr>
+<tr>
+<td><code>classes.csv</code></td>
+<td><code>label, breed</code></td>
+<td>37</td>
+<td>the breed name of every number</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, label</code></td>
+<td>2,664</td>
+<td>the submission format (every photo gets label 0)</td>
+</tr>
+<tr>
+<td><code>train_photos.zip</code></td>
+<td></td>
+<td>4,495 photos</td>
+<td><code>train_photos/P01234.jpg</code>, clean photos, 99 MB</td>
+</tr>
+<tr>
+<td><code>test_photos.zip</code></td>
+<td></td>
+<td>2,664 photos</td>
+<td><code>test_photos/P01234.jpg</code>, bad-camera photos, 55 MB</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>loads the data and writes a valid submission (no model)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/cv1-pets-behind-bad-cameras/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, label</code> and one row for every test photo. <code>label</code> is a whole number from
+0 to 36 (see <code>classes.csv</code>), not the breed name.</p>
+<p>The score is <strong>accuracy</strong>: the share of test photos with the right breed. Higher is better. The leaderboard shows
+it as a fraction (0.62 means 62%).</p>
+<p>The public leaderboard uses 30% of the test photos. The private leaderboard uses the other 70% and decides the
+final ranking. Both parts have the same mix of breeds and the same mix of camera problems. Choose your final
+submissions yourself.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>Individual work. No help from other people.</li>
+<li>No LLM assistants, chatbots or code copilots (ChatGPT, Gemini, Copilot, Claude and the like).</li>
+<li>No external data: no other photos or datasets of any kind, and no labelling of test photos by hand.</li>
+<li>Allowed pretrained models:
+<ul>
+<li>ImageNet-pretrained models from torchvision or timm;</li>
+<li>the image encoders of DINOv2 models (for example <code>facebook/dinov2-small</code>, <code>facebook/dinov2-base</code>) and of CLIP
+models (for example <code>openai/clip-vit-base-patch32</code>) from Hugging Face.</li>
+</ul>
+</li>
+<li>Work in Kaggle Notebooks. A GPU is available. Internet is on, so you can download the allowed models.</li>
+</ul>
+<h2>Baseline</h2>
+<p>The baseline is the sample submission: it gives every test photo the most common training class. Every breed has
+about the same number of train photos; the most common is label 0 (Abyssinian, 122 photos, tied with other breeds,
+the tie goes to the smallest label).</p>
+<p>It scores <strong>0.0275</strong> on the public leaderboard and <strong>0.0268</strong> on the private one.</p>
+<h2>Hints</h2>
+<ol>
+<li>Your validation photos are clean; the test photos are not. How can you make your validation photos look more
+like the test photos, so that your validation score tells you something about the leaderboard?</li>
+<li>Which augmentations turn a good photo into a bad-camera photo? Which problems could a cheap camera have that
+you cannot see in the train photos?</li>
+<li>A pretrained network already knows a lot about cats and dogs. Is it better to keep it frozen and train only a
+small classifier on its features, or to fine-tune the whole network? Which one is faster to try?</li>
+<li>Two pretrained networks can score the same on clean photos and very differently on bad photos. How can you
+find out which one is more robust before you submit?</li>
+<li>Does averaging the predictions over a photo and its mirror image (or other copies) help?</li>
+<li>Look at the test photos your model gets wrong. Grad-CAM shows where the network looks. Does it look at the
+animal, or at the noise?</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

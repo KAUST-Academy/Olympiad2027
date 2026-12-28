@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Help Desk · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Help Desk</h1><p>November Camp — Day 8 · November 22</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day8.html">← November Camp — Day 8</a></p><p><a href="https://www.kaggle.com/competitions/exam-d2-help-desk">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/exam-d2-help-desk/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Route every bank customer message to one of 77 request types, or to other when it fits none of them.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">3,000</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A bank gets thousands of messages from its customers every day. A message about a card that has not arrived
+should go to the card team. A message about a transfer that failed should go to the payments team. Today a person
+reads every message and sends it to the right team. The bank wants a model to do this.</p>
+<p>There are <strong>77 request types</strong>. But not every message is about the bank. Some customers type into the bank chat
+whatever is on their mind: a recipe, the weather, how to clean a carpet. These messages belong to the class
+<strong>&quot;other&quot;</strong>, and the model must say so instead of sending them to a team.</p>
+<p>Your job: give every test message its request type (0 to 76), or 77 when it is &quot;other&quot;.</p>
+<h2>What a message looks like</h2>
+<p>Three rows of <code>train.csv</code>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>text</th>
+<th>label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H00055</td>
+<td>where is the nearest bank machine</td>
+<td>3 (atm support)</td>
+</tr>
+<tr>
+<td>H00086</td>
+<td>what is the status of my cards delivery</td>
+<td>11 (card arrival)</td>
+</tr>
+<tr>
+<td>H07651</td>
+<td>do people prefer summer over fall</td>
+<td>77 (other)</td>
+</tr>
+</tbody>
+</table></div>
+<p>All texts are written the same way: lowercase, no punctuation (an apostrophe is dropped, so &quot;didn't&quot; is
+&quot;didnt&quot;, every other symbol became a space), single spaces.</p>
+<h2>The classes</h2>
+<p><code>classes.csv</code> gives a short name for every label, for example 11 &quot;card arrival&quot;, 12 &quot;card delivery estimate&quot;,
+41 &quot;lost or stolen card&quot;, 63 &quot;transaction charged twice&quot;, 77 &quot;other&quot;. Some request types are very close to each
+other. Read the list before you start.</p>
+<p>The request types do not all have the same number of training messages (from 59 to 180).</p>
+<h2>What &quot;other&quot; means</h2>
+<p>&quot;Other&quot; is everything that is not one of the 77 request types: questions about health, travel, cooking, cars,
+films, and so on. In the test set, about <strong>one message in ten</strong> is &quot;other&quot;.</p>
+<p>Train has only <strong>50</strong> &quot;other&quot; messages among its 10,363 messages (0.5%). Most &quot;other&quot; messages in the test set are
+about topics that never appear in train. So a model that only learns &quot;other&quot; as one more class will miss many
+of them.</p>
+<h2>How to load the files</h2>
+<pre><code class="language-python">import pandas as pd
+train = pd.read_csv(&quot;train.csv&quot;)              # id, text, label
+test = pd.read_csv(&quot;test.csv&quot;)                # id, text
+classes = pd.read_csv(&quot;classes.csv&quot;)          # label, name
+print(train.label.value_counts().head())
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td><code>id, text, label</code></td>
+<td>10,363</td>
+<td>messages with their label (10,313 bank messages, 50 &quot;other&quot;)</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>id, text</code></td>
+<td>3,000</td>
+<td>the messages to label</td>
+</tr>
+<tr>
+<td><code>classes.csv</code></td>
+<td><code>label, name</code></td>
+<td>78</td>
+<td>the name of every label (0 to 76 request types, 77 other)</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, label</code></td>
+<td>3,000</td>
+<td>the submission format</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ids look like <code>H01234</code>. They are random: the number and the row order say nothing about the label. No message
+appears twice, and no test message appears in train.</p>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/exam-d2-help-desk/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with columns <code>id, label</code>: one row per test message, <code>label</code> is an integer from 0 to 77.</p>
+<p>The score is <strong>accuracy</strong>: the share of test messages with the correct label, higher is better. A request type
+counts like &quot;other&quot;: every message is worth the same. The leaderboard shows a fraction (0.75 means 75%). The
+public leaderboard uses 30% of the test messages. The private leaderboard uses the other 70% and decides the final
+ranking. Both parts have the same share of &quot;other&quot; messages.</p>
+<h2>Exam rules</h2>
+<ul>
+<li>Individual work. Do not talk to anyone about the task during the exam.</li>
+<li>No LLM assistants or chatbots (ChatGPT, Gemini, Copilot, Claude and the like). No code completion by AI.</li>
+<li>No large language models of any kind, not even to label or rewrite messages.</li>
+<li>No external data. Everything you need is in the files. Do not label messages by hand.</li>
+<li>Allowed pretrained models: general text encoders from Hugging Face: <code>bert-base-uncased</code>,
+<code>distilbert-base-uncased</code>, <code>roberta-base</code>, <code>sentence-transformers/all-MiniLM-L6-v2</code>,
+<code>sentence-transformers/all-mpnet-base-v2</code>, <code>intfloat/e5-small-v2</code>, <code>intfloat/e5-base-v2</code>. You may fine-tune
+them. No model that was already fine-tuned for intent classification or for banking.</li>
+<li>Allowed libraries: numpy, pandas, scikit-learn, PyTorch, transformers, sentence-transformers.</li>
+<li>Work in a Kaggle Notebook. A GPU is available. Internet is on, to download the allowed models.</li>
+</ul>
+<h2>Baseline</h2>
+<p>The starter notebook loads the data and writes a submission file in the right format. Its answer is the baseline, <code>sample_submission.csv</code>: every message gets the most common class
+of train, 15 &quot;card payment fee charged&quot;. It scores <strong>0.01557 public, 0.01571 private</strong>. Answering &quot;other&quot;
+(77) for every message would score about 0.10.</p>
+<h2>Hints</h2>
+<ol>
+<li>How sure is your model when a message is about something else entirely?</li>
+<li>Train has only a few &quot;other&quot; examples. How can you still decide when to answer &quot;other&quot;?</li>
+<li>You will choose some settings. On which messages can you test them, if not on the test set?</li>
+<li>Words or meaning: which one separates &quot;card arrival&quot; from &quot;card delivery estimate&quot;?</li>
+<li>A message that is very far from every training message: what does that tell you?</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

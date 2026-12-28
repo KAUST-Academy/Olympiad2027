@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Pixel Pilot · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Pixel Pilot</h1><p>November Camp — Day 13 · November 27</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day13.html">← November Camp — Day 13</a></p><p><a href="https://www.kaggle.com/competitions/mock-pixel-pilot">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/mock-pixel-pilot/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Learn to play a small arcade game from its frames.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">10,002</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>Fruit and bombs fall from the sky. You fly a small pilot along the bottom of the screen. Catch the fruit, dodge the
+bombs. Easy for a human. But your agent does not get the positions of the objects. It only gets <strong>pixels</strong>: 4 small,
+noisy grey frames with clutter in the background.</p>
+<p>You get the game itself as a Python file. Play it as often as you like and train any agent you want.
+Then, for 10,002 test situations, say which move is best: <strong>left</strong>, <strong>stay</strong> or <strong>right</strong>.</p>
+<h2>Data overview</h2>
+<p>The game (<code>pixel_pilot_env.py</code>, only numpy):</p>
+<ul>
+<li>The screen is a grid of 8 columns x 8 rows. Each cell is 6 x 6 pixels, so a frame is 48 x 48 pixels.</li>
+<li>The pilot is a short bar in the bottom row. Each step it moves one column left (action <code>0</code>), stays (<code>1</code>) or moves
+one column right (<code>2</code>). The walls stop it.</li>
+<li>Objects fall from the top. Fruit looks like a plus sign. A bomb looks like a hollow square.</li>
+<li>In each step every object falls one row. Some objects also drift one column left or right per step. They bounce
+off the side walls.</li>
+<li>When an object reaches the bottom row, it leaves the screen. If it lands in the pilot's column, fruit gives
+reward <strong>+1</strong>, and a bomb gives reward <strong>-1 and the game ends</strong>.</li>
+<li>At most 2 objects are on the screen at the same time. When there is room, a new object appears in the top row
+with probability 0.6 (random column, fruit 60%, bomb 40%, drift -1, 0 or +1).</li>
+<li>The picture is noisy: random background clutter, a few fixed shapes that look like fruit or bombs but never move,
+clutter that flickers from frame to frame (sometimes on top of the objects), and pixel noise.</li>
+<li>An observation is the stack of the <strong>last 4 frames</strong>, oldest first: a <code>uint8</code> array of shape <code>(4, 48, 48)</code>.</li>
+<li>The discount factor is <strong>gamma = 0.95</strong>. The goal of the game is to maximise the discounted return.</li>
+</ul>
+<p>The test set:</p>
+<ul>
+<li>10,002 observations (4-frame stacks) from games played by a reasonable but imperfect player.</li>
+<li>Each one comes from a different game. In the 3 steps before each test situation the pilot moved at random.</li>
+<li>The pilot is never at a wall in the test situations.</li>
+<li>The answer is the best action: the action with the highest expected discounted return (gamma = 0.95) when you play
+perfectly afterwards. We kept only situations where one action is clearly better than the other two.</li>
+<li>An object in the top row has just appeared, so its drift cannot be seen yet. The answer of such a situation is
+the best action for every possible drift.</li>
+</ul>
+<p>There is no labelled training set. You learn from the game.</p>
+<h2>How to load the files</h2>
+<pre><code class="language-python">import os, sys, glob
+import numpy as np, pandas as pd
+
+def find(name):
+    root = &quot;/kaggle/input/mock-pixel-pilot&quot;
+    if os.path.exists(os.path.join(root, name)):
+        return os.path.join(root, name)
+    return glob.glob(f&quot;/kaggle/input/**/{name}&quot;, recursive=True)[0]
+
+sys.path.insert(0, os.path.dirname(find(&quot;pixel_pilot_env.py&quot;)))
+from pixel_pilot_env import PixelPilotEnv, GAMMA
+
+test = pd.read_csv(find(&quot;test.csv&quot;))                 # column id
+test_obs = np.load(find(&quot;test_obs.npz&quot;))[&quot;obs&quot;]      # shape (10002, 4, 48, 48), uint8
+
+env = PixelPilotEnv()
+obs = env.reset(seed=0)                              # (4, 48, 48) uint8
+obs, reward, done, info = env.step(2)                # move right
+</code></pre>
+<p><code>done</code> is True when a bomb hits the pilot or after 300 steps. In the second case <code>info[&quot;truncated&quot;]</code> is True: this
+is only a time limit, not a real end of the game.</p>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pixel_pilot_env.py</code></td>
+<td></td>
+<td></td>
+<td>the game: <code>PixelPilotEnv</code> with <code>reset(seed)</code> and <code>step(action)</code></td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>id</code></td>
+<td>10,002</td>
+<td>the ids of the test situations</td>
+</tr>
+<tr>
+<td><code>test_obs.npz</code></td>
+<td><code>obs</code> (10,002 x 4 x 48 x 48, uint8), <code>id</code></td>
+<td>10,002</td>
+<td>the 4-frame stacks, in the same order as <code>test.csv</code></td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, label</code></td>
+<td>10,002</td>
+<td>the submission format (always stay)</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>loads the data, plays the game, writes a submission</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/mock-pixel-pilot/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>. The competition also provides <a href="pixel_pilot_env.py"><code>pixel_pilot_env.py</code></a>, supplied with the data.</p>
+<h2>Submission and evaluation</h2>
+<p>Submit <code>submission.csv</code> with the columns <code>id,label</code> and one row for each test id.
+<code>label</code> is the action: <code>0</code> = left, <code>1</code> = stay, <code>2</code> = right.</p>
+<pre><code>id,label
+pp_0a1b2c3d4e,2
+pp_93f0c1d2b7,1
+</code></pre>
+<p>The score is <strong>accuracy</strong>: the share of test situations where your action is the best action.</p>
+<p>The public leaderboard uses 30% of the test situations. The private leaderboard uses the other 70% and decides the
+final ranking. Choose your final submissions before the end.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>Individual work. Do not share code or answers.</li>
+<li>No LLM assistants, chatbots or copilots. No generative LLMs and no LLM APIs.</li>
+<li>No external data. Everything you need is the game file.</li>
+<li>You may use the game in any way: play it, read its code, change a copy of it.</li>
+<li>Models: anything you train yourself. Pretrained vision encoders up to the size of ResNet-18 are allowed, but not
+needed.</li>
+<li>Work in Kaggle Notebooks. GPU is available and Internet is on.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>sample_submission.csv</code> always answers <strong>stay</strong>. It scores <strong>0.200</strong> on the public leaderboard and <strong>0.200</strong> on the
+private leaderboard.</p>
+<h2>Hints</h2>
+<ol>
+<li>One frame does not show which way an object drifts. Two frames do. Your network should see the whole stack.</li>
+<li>DQN from the camp works here: a small CNN, a replay buffer, a target network and an epsilon schedule. Scale the
+pixels to [0, 1]. Watch the average return of your agent while it trains.</li>
+<li>Many situations do not matter: nothing is close, and every move is about as good. The test situations are the
+ones where one move clearly matters. Train long enough that your Q-values are good in those situations too.</li>
+<li>You do not have labels, but you have the game. Play many games and look at what your agent does just before it
+catches a fruit or hits a bomb.</li>
+<li>The game is small. How many different situations can it be in? Would a table be possible if you knew the
+situation instead of the pixels?</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

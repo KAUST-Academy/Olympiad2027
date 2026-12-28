@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Scrambled Pixels · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Scrambled Pixels</h1><p>November Camp — Day 13 · November 27</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day13.html">← November Camp — Day 13</a></p><p><a href="https://www.kaggle.com/competitions/mock-scrambled-pixels">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/mock-scrambled-pixels/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Classify photos whose pixels were shuffled by a secret rule.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">10,000</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>We took small colour photos of 10 everyday classes and moved their pixels around. Every photo was scrambled with
+the <strong>same secret rule</strong>: pixel position 0 of every scrambled photo comes from the same place in the original photo,
+and so on for all 1,024 positions. The colours themselves were not changed. Now the photos look like coloured noise.</p>
+<p>Your job: tell the class of every scrambled test photo.</p>
+<h2>Data overview</h2>
+<ul>
+<li><strong>45,000 train photos</strong> with their class.</li>
+<li><strong>10,000 test photos</strong> without their class. They are different photos, scrambled with the same rule.</li>
+<li>Every photo is 32 x 32 pixels with 3 colour values (red, green, blue), stored as whole numbers from 0 to 255.</li>
+<li>The rule moves whole pixels: the 3 colour values of a pixel always move together.</li>
+<li>There are 10 classes. Train has 4,500 photos of each class. The test set also has the same number of photos of
+every class.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>label</th>
+<th>class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>airplane</td>
+</tr>
+<tr>
+<td>1</td>
+<td>automobile</td>
+</tr>
+<tr>
+<td>2</td>
+<td>bird</td>
+</tr>
+<tr>
+<td>3</td>
+<td>cat</td>
+</tr>
+<tr>
+<td>4</td>
+<td>deer</td>
+</tr>
+<tr>
+<td>5</td>
+<td>dog</td>
+</tr>
+<tr>
+<td>6</td>
+<td>frog</td>
+</tr>
+<tr>
+<td>7</td>
+<td>horse</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ship</td>
+</tr>
+<tr>
+<td>9</td>
+<td>truck</td>
+</tr>
+</tbody>
+</table></div>
+<h2>How to load the files</h2>
+<p>Row <code>i</code> of <code>train_images.npy</code> belongs to row <code>i</code> of <code>train.csv</code>. Row <code>i</code> of <code>test_images.npy</code> belongs to row <code>i</code>
+of <code>test.csv</code>.</p>
+<pre><code class="language-python">import glob
+import numpy as np, pandas as pd
+
+DATA = &quot;/kaggle/input/mock-scrambled-pixels&quot;
+def find(name):
+    hits = glob.glob(f&quot;{DATA}/**/{name}&quot;, recursive=True) or glob.glob(f&quot;/kaggle/input/**/{name}&quot;, recursive=True)
+    return sorted(hits)[0]
+
+train = pd.read_csv(find(&quot;train.csv&quot;))          # id, label
+test = pd.read_csv(find(&quot;test.csv&quot;))            # id
+x_train = np.load(find(&quot;train_images.npy&quot;))     # shape (45000, 32, 32, 3), dtype uint8
+x_test = np.load(find(&quot;test_images.npy&quot;))       # shape (10000, 32, 32, 3), dtype uint8
+y_train = train.label.values
+</code></pre>
+<p><code>x_train[i, r, c]</code> is the colour (red, green, blue) at row <code>r</code> and column <code>c</code> of scrambled photo <code>i</code>.</p>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td><code>id</code>, <code>label</code></td>
+<td>45,000</td>
+<td>id and class (0 to 9) of every train photo</td>
+</tr>
+<tr>
+<td><code>train_images.npy</code></td>
+<td>array 45,000 x 32 x 32 x 3, uint8</td>
+<td>45,000</td>
+<td>the scrambled train photos, same order as <code>train.csv</code></td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>id</code></td>
+<td>10,000</td>
+<td>id of every test photo</td>
+</tr>
+<tr>
+<td><code>test_images.npy</code></td>
+<td>array 10,000 x 32 x 32 x 3, uint8</td>
+<td>10,000</td>
+<td>the scrambled test photos, same order as <code>test.csv</code></td>
+</tr>
+<tr>
+<td><code>classes.csv</code></td>
+<td><code>label</code>, <code>name</code></td>
+<td>10</td>
+<td>class names</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id</code>, <code>label</code></td>
+<td>10,000</td>
+<td>a valid submission (every photo gets class 0)</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>loads the data, shows photos, writes <code>submission.csv</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/mock-scrambled-pixels/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p>Submit a CSV file with a header and one row per test photo:</p>
+<pre><code>id,label
+sp_0a1b2c3d,3
+...
+</code></pre>
+<ul>
+<li><code>id</code>: every id of <code>test.csv</code>, each exactly once.</li>
+<li><code>label</code>: a whole number from 0 to 9.</li>
+</ul>
+<p>The score is the <strong>accuracy</strong>: the fraction of test photos with the right class.</p>
+<p>The public leaderboard uses 30% of the test photos. The other 70% (private leaderboard) decide the final ranking.
+You choose your final submissions yourself, so do not only trust the public score.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>Individual work. Do not share code or ideas with other students during the competition.</li>
+<li>No LLM assistants, chatbots or copilots (ChatGPT, Gemini, Claude, Copilot and similar).</li>
+<li>No generative LLMs and no LLM APIs in your solution.</li>
+<li>No external data. In particular, it is <strong>forbidden to download the original photos</strong> (or any unscrambled copy of
+these photos) from the internet. Use only the files of this competition.</li>
+<li>Allowed models: anything you train yourself (scikit-learn, PyTorch, TensorFlow and so on), and ImageNet-pretrained
+CNNs up to the size of ResNet-50 (about 26 million parameters) from torchvision, timm or Hugging Face, for
+example ResNet-18, ResNet-34, ResNet-50, EfficientNet-B0 to B3, MobileNet, DenseNet-121. No vision transformers,
+no CLIP, no models trained on other data than ImageNet.</li>
+<li>Work in Kaggle Notebooks. A GPU is available and the Internet is on (for installing packages and downloading the
+allowed pretrained weights).</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>sample_submission.csv</code> gives class 0 to every photo. Its score is <strong>0.100</strong> on the public leaderboard and
+<strong>0.100</strong> on the private leaderboard.</p>
+<h2>Hints</h2>
+<ol>
+<li>Start simple. A model that sees a photo as a list of 3,072 numbers (logistic regression, an MLP) does not care
+about the order of the pixels, so the scrambling does not hurt it. That is a fair first score.</li>
+<li>A CNN is built on the idea that pixels next to each other belong together. Is that still true in these photos?</li>
+<li>Are all pixel positions equally related? Pick one position and look at how its value changes together with every
+other position, over many photos.</li>
+<li>The rule is the same for every photo, train and test. What you learn about the rule does not need labels, and it
+works for the test photos too.</li>
+<li>If you can bring the photos back into a normal order, everything from the CV week (CNNs, data augmentation,
+pretrained models) works again. Look at your result as pictures to check it.</li>
+<li>The photos are tiny. Pretrained models usually work better when you make the photos bigger first (for example
+to 64 x 64 or more).</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

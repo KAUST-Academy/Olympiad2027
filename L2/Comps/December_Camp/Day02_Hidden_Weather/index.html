@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Hidden Weather · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Hidden Weather</h1><p>December Camp — Day 2 · December 12</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../december-camp/day2.html">← December Camp — Day 2</a></p><p><a href="https://www.kaggle.com/competitions/ioai-hidden-weather">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/ioai-hidden-weather/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Recover the hidden weather of each day from a shepherd's diary of symbols.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,weather</code></td>
+<td style="text-align:right">9,127</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>High in the mountains, a shepherd kept a diary for many seasons. Every day she wrote <strong>one symbol</strong>, <code>A</code> to <code>J</code>,
+in her own shorthand: where the flock went, what it did. Nobody knows what the symbols mean.</p>
+<p>The village wants to know <strong>what the weather was on every day</strong>. The shepherd wrote the weather in the margin of
+only <strong>6 diaries</strong>. For hundreds of other diaries we only have the symbols.</p>
+<p>Your job: for every day of the test diaries, say what the weather was.</p>
+<h2>What you know</h2>
+<p>Given:</p>
+<ul>
+<li>The symbols of every day of every diary.</li>
+<li>The weather of every day of 6 diaries: 0 = sunny, 1 = cloudy, 2 = rainy, 3 = snowy.</li>
+<li>Two facts about the mountain:
+<ul>
+<li>The weather of a day depends only on the weather of the day before (and not on older days).</li>
+<li>The symbol of a day depends only on the weather of that day.</li>
+</ul>
+</li>
+</ul>
+<p>Hidden:</p>
+<ul>
+<li>How likely each weather is to follow each other weather.</li>
+<li>How likely each symbol is under each weather.</li>
+<li>The weather of every day without a margin note.</li>
+</ul>
+<h2>Worked example</h2>
+<pre><code>diary 12   day     1  2  3  4  5  6  7
+           symbol  C  C  H  A  A  J  A
+           weather 0  0  0  2  2  2  1      &lt;- only in the 6 labelled diaries
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>rows</th>
+<th>columns</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td>13,431</td>
+<td><code>diary, day, symbol, weather</code></td>
+<td>306 diaries. <code>weather</code> is filled for the 254 days of the 6 labelled diaries and empty for the rest</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td>9,127</td>
+<td><code>id, diary, day, symbol</code></td>
+<td>200 other diaries, the days to answer</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td>9,127</td>
+<td><code>id, weather</code></td>
+<td>the submission format</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>the starting notebook</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>A diary covers 30 to 60 days in a row. <code>day</code> starts at 1.</li>
+<li>All diaries were written on the same mountain, so the same rules hold in all of them.</li>
+<li>The id says where the day is: <code>D017_d05</code> is diary 17, day 5.</li>
+</ul>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/ioai-hidden-weather/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, weather</code>, one row per test day. <code>weather</code> is <code>0</code>, <code>1</code>, <code>2</code> or <code>3</code>.</p>
+<p>The score is <strong>accuracy</strong>: the share of test days with the right weather. Kaggle displays accuracy as a fraction (0.70 means 70%). Always answering &quot;sunny&quot; gives about 37%.
+The public leaderboard uses half of the test diaries, the private leaderboard the other half.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>numpy, pandas, scipy, scikit-learn and PyTorch are allowed.</li>
+<li>No external data is needed. Everything is in the three files.</li>
+<li>Individual work.</li>
+<li>A CPU is enough. Good solutions run in seconds.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code> looks at each day alone. For every symbol it counts the weathers in the 6 labelled diaries and
+answers with the most common one. It scores 0.500 on the public leaderboard and 0.494 on the private one. Edit the cell marked <strong>YOUR SOLUTION</strong>.</p>
+<h2>Hints</h2>
+<ol>
+<li>Weather does not change much from one day to the next. A rainy day between two rainy days is likely rainy too,
+even if its symbol is unusual.</li>
+<li>Write the two hidden tables down. Can you estimate them from the 6 labelled diaries? How many numbers do you
+need, and how many labelled days do you have?</li>
+<li>254 labelled days are few. The 13,000 days without weather still tell you which symbols come together.</li>
+<li>&quot;The best sequence of weathers&quot; and &quot;the best weather for each day&quot; are not always the same answer. The score
+counts days.</li>
+<li>There are no answers to test on, but you know how the data is made. Invent your own two tables, write your own
+diaries, and test your method where you know the truth.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

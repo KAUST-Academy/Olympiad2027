@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>The Machine With Four Buttons · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>The Machine With Four Buttons</h1><p>November Camp — Day 5 · November 18</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day5.html">← November Camp — Day 5</a></p><p><a href="https://www.kaggle.com/competitions/the-machine-with-four-buttons">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/the-machine-with-four-buttons/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Strange machines, numbered lamps, four buttons and no wiring plan. From a tester's logbook, find the best button for every lamp.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,button</code></td>
+<td style="text-align:right">1,034</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>In the basement there are 30 strange machines. Each machine has about 40 numbered lamps and 4 buttons.
+One lamp is lit. You press a button and another lamp lights up. Sometimes coins fall out.</p>
+<p>One lamp of each machine is the <strong>jackpot</strong>: it pays 20 coins and the session ends.
+Two lamps are <strong>short circuits</strong>: you lose 20 coins and the session ends.</p>
+<p>Nobody has the wiring plan. The lamp numbers are random and mean nothing.
+The same button on the same lamp does not always lead to the same lamp.</p>
+<p>All we have is a <strong>logbook</strong>. A tired tester pressed buttons almost at random and wrote down every press.</p>
+<p>Your job: for each listed lamp of each machine, say <strong>which button is the best one to press</strong>.</p>
+<h2>What you know</h2>
+<p>Given:</p>
+<ul>
+<li>The buttons: <code>0</code>, <code>1</code>, <code>2</code>, <code>3</code>. They exist on every lamp.</li>
+<li>The logbook of the tester: lamp, button, reward, next lamp, and whether the session ended.</li>
+<li>The best button is the one with the highest expected discounted return, with discount <code>gamma = 0.9</code>,
+if you press the best buttons afterwards too.</li>
+<li>A session that ended (<code>done</code> = 1) pays nothing more.</li>
+</ul>
+<p>Hidden:</p>
+<ul>
+<li>Where each button leads, and with which probability. A (lamp, button) pair has 1 to 3 possible next lamps.</li>
+<li>Which presses pay coins.</li>
+<li>Which lamps are the jackpot and the short circuits. You only see them in the logbook, as <code>next_lamp</code> with <code>done</code> = 1.</li>
+<li>There is no map and no pattern in the numbers. Machine 7 tells you nothing about machine 8.</li>
+</ul>
+<h2>Worked example</h2>
+<pre><code>machine session t lamp button reward next_lamp done
+      7      12 0   23      2      0        5    0    nothing happened, lamp 5 is lit now
+      7      12 1    5      0      1       31    0    this press paid 1 coin
+      7      12 2   31      0      0       23    0    back at lamp 23
+      7      12 3   23      2      0       14    0    same lamp and button as at t=0, but another next lamp
+      7      12 4   14      3     20        9    1    lamp 9 is the jackpot: +20, the session ends
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>rows</th>
+<th>columns</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logbook.csv</code></td>
+<td>95,599</td>
+<td><code>machine, session, t, lamp, button, reward, next_lamp, done</code></td>
+<td>every press of the tester</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td>1,034</td>
+<td><code>id, machine, lamp</code></td>
+<td>the lamps to answer</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td>1,034</td>
+<td><code>id, button</code></td>
+<td>the submission format (all 0)</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>the starting notebook</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Machines are numbered 1 to 30. A machine has 38 to 46 lamps, numbered from 0.</li>
+<li>A session is one sitting of the tester. It starts on a random lamp. It ends on the jackpot or on a short circuit
+(<code>done</code> = 1), or after 20 presses (<code>done</code> stays 0: the tester just walked away).</li>
+<li>The tester has a favourite button on each machine. He presses it more often than the other three.
+So some (lamp, button) pairs were logged very often, some a few times, and some never.</li>
+<li><code>lamp</code> is the lamp before the press, <code>next_lamp</code> the lamp after it. <code>reward</code> is what this one press paid.</li>
+<li>The id says where the lamp is: <code>M07_L23</code> is machine 7, lamp 23.</li>
+<li>The test lamps are the lamps where one button is clearly better than the other three.</li>
+</ul>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/the-machine-with-four-buttons/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, button</code>, one row per test lamp. <code>button</code> is <code>0</code>, <code>1</code>, <code>2</code> or <code>3</code>.</p>
+<p>The score is <strong>accuracy</strong>: the share of lamps where your button is the best button. The leaderboard shows it as a fraction (0.46 means 46%). Guessing gives 25%.
+The public leaderboard uses half of the test lamps, the private leaderboard the other half.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>numpy, pandas, scipy, scikit-learn and PyTorch are allowed.</li>
+<li>No external data is needed. Everything is in the three csv files.</li>
+<li>Individual work.</li>
+<li>A CPU is enough. Good solutions run in seconds.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code> looks only one press ahead. For every (lamp, button) pair it takes the average reward of the
+logged presses. In every lamp it answers with the button that paid the most on average.
+It scores 0.460 on the public leaderboard and 0.453 on the private one.
+Edit the cell marked <strong>YOUR SOLUTION</strong>.</p>
+<h2>Hints</h2>
+<ol>
+<li>The best button now is not always the button that pays now. On most presses nothing is paid at all. What does
+the baseline answer then?</li>
+<li>One logged press tells you: I was here, I pressed this, I got this, I landed there. Which update from the Q-learning
+lecture needs exactly these four things?</li>
+<li>The jackpot is several presses away from most lamps. If you go through the logbook once, how far back from the
+jackpot can the good news travel? What happens if you go through it again?</li>
+<li>The tester pressed almost at random. Does that stop you from learning what the best player would do?</li>
+<li>What should Q be for a (lamp, button) pair that was never logged? What if all the other buttons of that lamp
+look bad?</li>
+<li>A pair that was logged 3 times and a pair that was logged 300 times: do you trust them the same? What does the
+learning rate do about it?</li>
+<li>There are no answers to test on. But you can build your own small machine, press buttons at random, and test
+your method where you know the truth.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

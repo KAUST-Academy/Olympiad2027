@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Ask the Picture · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Ask the Picture</h1><p>November Camp — Day 8 · November 22</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day8.html">← November Camp — Day 8</a></p><p><a href="https://www.kaggle.com/competitions/exam-d2-ask-the-picture">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/exam-d2-ask-the-picture/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Real photos and questions about them. Combine what you see with what is asked, and pick the right answer.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,answer_id</code></td>
+<td style="text-align:right">2,885</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A team builds a helper app for people who cannot see well. You take a photo, you ask a short question about it,
+and the app answers. &quot;Is the dog sleeping?&quot; &quot;What colour is the bus?&quot; &quot;How many people are there?&quot;</p>
+<p>The team collected real everyday photos. For each photo, people wrote questions and answered them. Your job is
+to build the brain of the app: read a question, look at the photo, and pick the right answer.</p>
+<p>This is <strong>visual question answering</strong>. The question alone is not enough, and the photo alone is not enough.
+You need both.</p>
+<h2>What an item looks like</h2>
+<p>Each row is one question about one photo. Three rows from the training set:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>question_id</th>
+<th>photo_id</th>
+<th>question</th>
+<th>answer_id</th>
+<th>answer (from <code>answers.csv</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q19215</td>
+<td>P3659</td>
+<td>How many vehicles are in the scene?</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Q41665</td>
+<td>P7573</td>
+<td>What color are the girl's pants?</td>
+<td>6</td>
+<td>black</td>
+</tr>
+<tr>
+<td>Q32219</td>
+<td>P1878</td>
+<td>What covers the ground?</td>
+<td>57</td>
+<td>snow</td>
+</tr>
+</tbody>
+</table></div>
+<p>Open <code>photos/P3659.jpg</code> to see the photo of the first question.</p>
+<h2>How the answers were chosen</h2>
+<p>Ten people answered every question. The answer you must predict is the one that most of them gave.</p>
+<p>Only questions with a clear answer were kept: yes/no questions, &quot;how many&quot; questions, colour questions, and
+simple &quot;what ...&quot; questions about objects, animals, sports, rooms and what people do or hold. Questions about
+opinions, time, places, brands, names or written text were removed.</p>
+<p>Then only the <strong>65 most common answers</strong> were kept. They are in <code>answers.csv</code>. Every question has exactly one
+of these answers. You answer with its <code>answer_id</code> (a whole number from 0 to 64), not with the text.</p>
+<p>The answers are: no and yes; 10 numbers (0 to 8 and 10; 9 was too rare); 14 colours (white, black, red, blue,
+brown, green, yellow, gray, orange, pink, silver, tan, purple, &quot;black and white&quot;); and 39 other answers such as
+frisbee, pizza, tennis, bathroom, giraffe, skiing, walking, living room. See <code>answers.csv</code> for the full list.</p>
+<p>The test set has about the same mix of question types as the training set. About one third of the questions are
+yes/no questions, and half of those have the answer &quot;yes&quot;.</p>
+<h2>Data overview</h2>
+<ul>
+<li><code>train.csv</code>: 5,138 questions about 4,456 photos, with the answer.</li>
+<li><code>test.csv</code>: 2,885 questions about 2,501 other photos, without the answer.</li>
+<li><code>photos.zip</code>: all 6,957 photos (<code>photos/P0123.jpg</code>). The short side of every photo is 224 pixels.</li>
+</ul>
+<p>A photo has 1 to a few questions. <strong>No photo appears in both train and test.</strong>
+The ids are random. The number in an id, the row order and the file order say nothing about the answer.</p>
+<h2>How to load the files</h2>
+<p>Kaggle may show <code>photos.zip</code> as a folder of photos or as a zip file. This code works for both:</p>
+<pre><code class="language-python">import glob, io, os, zipfile
+import pandas as pd
+from PIL import Image
+
+DATA = &quot;/kaggle/input/exam-d2-ask-the-picture&quot;
+find = lambda name: sorted(glob.glob(f&quot;{DATA}/**/{name}&quot;, recursive=True))[0]
+train = pd.read_csv(find(&quot;train.csv&quot;))              # question_id, photo_id, question, answer_id
+test = pd.read_csv(find(&quot;test.csv&quot;))                # question_id, photo_id, question
+answers = pd.read_csv(find(&quot;answers.csv&quot;), keep_default_na=False)   # answer_id, answer
+
+jpgs = glob.glob(f&quot;{DATA}/**/P*.jpg&quot;, recursive=True)
+if jpgs:                                            # Kaggle unpacked the zip into a folder
+    PHOTO_PATH = {os.path.basename(p)[:-4]: p for p in jpgs}
+    def load_photo(photo_id):
+        return Image.open(PHOTO_PATH[photo_id]).convert(&quot;RGB&quot;)
+else:                                               # the zip file itself
+    ZIP = zipfile.ZipFile(find(&quot;photos.zip&quot;))
+    def load_photo(photo_id):
+        return Image.open(io.BytesIO(ZIP.read(f&quot;photos/{photo_id}.jpg&quot;))).convert(&quot;RGB&quot;)
+
+row = train.iloc[0]
+print(row.question, &quot;-&gt;&quot;, answers.answer[row.answer_id])
+load_photo(row.photo_id)                            # shows the photo in a notebook
+</code></pre>
+<p><code>keep_default_na=False</code> matters: without it, pandas would not read some answers as plain text.</p>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td><code>question_id, photo_id, question, answer_id</code></td>
+<td>5,138</td>
+<td>training questions with the answer</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>question_id, photo_id, question</code></td>
+<td>2,885</td>
+<td>test questions, you predict the answer</td>
+</tr>
+<tr>
+<td><code>answers.csv</code></td>
+<td><code>answer_id, answer</code></td>
+<td>65</td>
+<td>the fixed answer list, the most common training answers first</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, answer_id</code></td>
+<td>2,885</td>
+<td>the submission format</td>
+</tr>
+<tr>
+<td><code>photos.zip</code></td>
+<td></td>
+<td>6,957 photos</td>
+<td><code>photos/P0123.jpg</code>, JPEG, short side 224 pixels, 164 MB</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/exam-d2-ask-the-picture/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, answer_id</code> and one row per test question. <code>id</code> is the <code>question_id</code>
+of <code>test.csv</code>. <code>answer_id</code> is a whole number from 0 to 64.</p>
+<p>The score is <strong>accuracy</strong>: the share of test questions with the right answer. Higher is better. The leaderboard
+shows it as a fraction (0.62 means 62%).</p>
+<p>The public leaderboard uses the questions of 30% of the test photos. The private leaderboard uses the other 70%
+and decides the final ranking. All questions of one photo are on the same side. Choose your final submissions
+yourself.</p>
+<h2>Exam rules</h2>
+<ul>
+<li>Individual work. No help from other people.</li>
+<li>No LLM assistants, chatbots or code copilots (ChatGPT, Gemini, Copilot, Claude and the like).</li>
+<li>No external data: no other datasets of any kind, and no answering of test questions by hand.</li>
+<li>Allowed pretrained models:
+<ul>
+<li>ImageNet-pretrained models from torchvision or timm;</li>
+<li>CLIP models from OpenAI on Hugging Face: <code>openai/clip-vit-base-patch32</code>, <code>openai/clip-vit-base-patch16</code>,
+<code>openai/clip-vit-large-patch14</code>;</li>
+<li>text encoders: <code>bert-base-uncased</code>, <code>distilbert-base-uncased</code>, <code>sentence-transformers/all-MiniLM-L6-v2</code>.</li>
+</ul>
+</li>
+<li>Not allowed: any model trained for visual question answering or image captioning (for example BLIP, BLIP-2,
+ViLT, GIT, LLaVA, PaliGemma, Florence, Qwen-VL), and any large language model.</li>
+<li>Allowed libraries: numpy, pandas, scikit-learn, PyTorch, torchvision, timm, transformers, sentence-transformers,
+pillow, opencv.</li>
+<li>Work in Kaggle Notebooks. A GPU is available. Internet is on, so you can download the allowed models.</li>
+</ul>
+<h2>Baseline</h2>
+<p>The starter notebook loads the data and writes a submission file in the right format. Its answer is the baseline, the sample submission: it gives every question the most common
+training answer, &quot;no&quot; (<code>answer_id</code> 0). &quot;no&quot; and &quot;yes&quot; both appear 858 times in training; the tie went to &quot;no&quot;.</p>
+<p>It scores <strong>0.1647</strong> on the public leaderboard and <strong>0.1686</strong> on the private one.</p>
+<h2>Hints</h2>
+<ol>
+<li>How well can you do from the question alone, without the photo? What does that tell you?</li>
+<li>How well can you do from the photo alone, without the question? Why is that so low?</li>
+<li>Your image model and your text model each give you a vector. How can you combine two vectors into one?</li>
+<li>Some answers can only be right for some questions. &quot;How many dogs?&quot; is never answered &quot;blue&quot;. Can you use that?</li>
+<li>There is no answer key for the test questions. How do you measure your progress without the leaderboard?
+If you split the training set, should you split by question or by photo?</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

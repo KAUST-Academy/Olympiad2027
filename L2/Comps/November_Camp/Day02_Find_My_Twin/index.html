@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Find My Twin · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Find My Twin</h1><p>November Camp — Day 2 · November 15</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day2.html">← November Camp — Day 2</a></p><p><a href="https://www.kaggle.com/competitions/find-my-twin">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/find-my-twin/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Every photo was turned into two different views. For each query view, find its twin among 2,500 gallery views.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,gallery_id</code></td>
+<td style="text-align:right">2,500</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>In contrastive learning, two different <strong>views</strong> of the same photo should get nearly the same embedding, and views of different photos should not. Today you use that idea directly.</p>
+<p>Every photo was turned into <strong>two views</strong>. Each view is a random crop of the photo, sometimes flipped, with changed colours, sometimes grey or blurred. One view went to the <strong>query</strong> set and the other to the <strong>gallery</strong> set. Then the gallery was shuffled.</p>
+<p>Your job: for each of the 2,500 query images, find its twin among the 2,500 gallery images.</p>
+<ul>
+<li>The two views of a photo can show different parts of it.</li>
+<li>Every gallery image is the twin of <strong>exactly one</strong> query.</li>
+<li>1,500 extra pairs <strong>with</strong> the answer are given (<code>dev</code>), to test your ideas and to train on if you like.</li>
+</ul>
+<p>All images are 96x96 pixels.</p>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dev_pairs.csv</code></td>
+<td><code>id, gallery_id</code></td>
+<td>1,500</td>
+<td>practice pairs <strong>with</strong> the answer</td>
+</tr>
+<tr>
+<td><code>dev/query/</code>, <code>dev/gallery/</code></td>
+<td></td>
+<td>1,500 each</td>
+<td>the practice images, <code>&lt;id&gt;.jpg</code></td>
+</tr>
+<tr>
+<td><code>test_queries.csv</code></td>
+<td><code>id</code></td>
+<td>2,500</td>
+<td>the queries to solve</td>
+</tr>
+<tr>
+<td><code>test_gallery.csv</code></td>
+<td><code>gallery_id</code></td>
+<td>2,500</td>
+<td>the gallery images to choose from</td>
+</tr>
+<tr>
+<td><code>test/query/</code>, <code>test/gallery/</code></td>
+<td></td>
+<td>2,500 each</td>
+<td>the test images, <code>&lt;id&gt;.jpg</code></td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, gallery_id</code></td>
+<td>2,500</td>
+<td>the submission format</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>the baseline notebook</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every image is 96x96 pixels, RGB. The names are random: the number in a name says nothing about the twin. The dev gallery and the test gallery are separate.</p>
+<p>In a Kaggle notebook the files are under <code>/kaggle/input/</code>. The baseline notebook finds the folder by itself.</p>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/find-my-twin/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, gallery_id</code>: one row per test query, <code>gallery_id</code> is the name of the gallery image you chose.</p>
+<pre><code>id,gallery_id
+q_0000,g_1207
+q_0001,g_0033
+...
+</code></pre>
+<h3>Scoring</h3>
+<p>The score is <strong>accuracy</strong>: the fraction of queries matched to their true twin, between 0 and 1. Higher is better. Guessing gives about 0.0004.</p>
+<p>The public leaderboard uses half of the queries, the private leaderboard the other half.</p>
+<h2>Allowed models</h2>
+<p>Pretrained models, frozen or fine-tuned:</p>
+<ul>
+<li>torchvision ResNet-18 and ResNet-50 with ImageNet weights</li>
+<li><code>facebook/dinov2-small</code>, <code>facebook/dinov2-base</code></li>
+<li><code>facebook/dino-vits16</code></li>
+<li><code>facebook/vit-mae-base</code></li>
+<li><code>openai/clip-vit-base-patch32</code></li>
+</ul>
+<p>No other pretrained weights. numpy, scipy and scikit-learn are free.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>No other data.</li>
+<li>Matching images by hand is not allowed.</li>
+<li>Using the test images <strong>without answers</strong> is allowed (for example to adapt your model or your embeddings).</li>
+<li>Individual work, one account per student, no LLMs or coding assistants other than the camp assistant.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code> is included in this folder. A frozen ImageNet ResNet-18 turns each image into 512 numbers, and each query takes the gallery image with the highest cosine similarity. It scores about <strong>0.44</strong>. Edit only the cell marked <strong>YOUR SOLUTION</strong>.</p>
+<h2>Hints</h2>
+<ol>
+<li>The allowed models were trained in different ways. Which of them were trained to give two views of one photo the same embedding?</li>
+<li>The models learned from images much larger than 96x96.</li>
+<li>In the baseline, several queries choose the same gallery image. Can that be right?</li>
+<li>The dev pairs are positive pairs with answers. Contrastive loss needs exactly that.</li>
+<li>A model that was trained to tell classes apart may think two different photos of the same kind of object are twins. What makes one photo different from another photo of the same thing?</li>
+<li>Check your idea on the dev pairs before you submit.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

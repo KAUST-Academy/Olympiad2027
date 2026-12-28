@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>The Dragon's Dice · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>The Dragon's Dice</h1><p>November Camp — Day 4 · November 17</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day4.html">← November Camp — Day 4</a></p><p><a href="https://www.kaggle.com/competitions/the-dragons-dice">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/the-dragons-dice/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>A push-your-luck dice game with known rules. For each game state, find the action with the best chance to win.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,action</code></td>
+<td style="text-align:right">1,500</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A thief steals gold from a dragon's cave and carries it to a chest outside. The thief has 8 turns.
+The thief wins if the chest holds <strong>exactly 60 gold</strong> at the end.</p>
+<p>This is a game of dice, and you know every rule. Nothing is hidden. There is no data to learn from.</p>
+<p>Your job: for each listed game state, say <strong>which action gives the highest chance to win</strong>.</p>
+<h2>Game rules</h2>
+<ol>
+<li>
+<p>The game has 8 turns. The chest starts empty. The chest can hold 60 gold and not more.</p>
+</li>
+<li>
+<p>Every turn starts with an empty bag and alertness 0.</p>
+</li>
+<li>
+<p>Inside a turn the thief chooses an action, again and again, until the turn ends:</p>
+<ul>
+<li><code>0</code> = <strong>leave</strong>: all gold in the bag goes into the chest. The turn ends.</li>
+<li><code>1</code> = roll the <strong>small die</strong>.</li>
+<li><code>2</code> = roll the <strong>big die</strong>.</li>
+</ul>
+</li>
+<li>
+<p>Both dice have six faces. Every face has probability 1/6.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>die</th>
+<th>face 1</th>
+<th>face 2</th>
+<th>face 3</th>
+<th>face 4</th>
+<th>face 5</th>
+<th>face 6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>small</td>
+<td>+1</td>
+<td>+2</td>
+<td>+3</td>
+<td>+4</td>
+<td>noise</td>
+<td>noise</td>
+</tr>
+<tr>
+<td>big</td>
+<td>+5</td>
+<td>+7</td>
+<td>+9</td>
+<td>+12</td>
+<td>noise</td>
+<td>dragon</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>A <strong>number</strong> adds that much gold to the bag. But if chest + bag would then be more than 60, the bag is too
+heavy and tears: the bag is lost and the turn ends.</p>
+</li>
+<li>
+<p><strong>Noise</strong> adds 1 to the alertness of the dragon. No gold is added. When the alertness reaches 3, the dragon
+wakes up: the bag is lost and the turn ends.</p>
+</li>
+<li>
+<p>The <strong>dragon</strong> face: the dragon wakes up at once. The bag is lost and the turn ends.</p>
+</li>
+<li>
+<p>&quot;The bag is lost&quot; means only the gold in the bag. Gold in the chest is never lost.</p>
+</li>
+<li>
+<p>The thief may roll as often as it wants in a turn, and may mix the two dice. Leaving with an empty bag is
+allowed (it wastes the turn).</p>
+</li>
+<li>
+<p>After the last turn the thief wins if the chest holds exactly 60 gold. Otherwise the thief loses.</p>
+</li>
+</ol>
+<p>A state is what the thief sees before it chooses: <code>turns_left, banked, bag, alert</code>.</p>
+<ul>
+<li><code>turns_left</code>: the turns that are left, counting the turn that is being played. 8 = the first turn, 1 = the last.</li>
+<li><code>banked</code>: gold in the chest. <code>bag</code>: gold in the bag. <code>alert</code>: the alertness, 0, 1 or 2.</li>
+</ul>
+<h2>Example of one turn</h2>
+<p>3 turns are left and the chest holds 41.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>state before the action</th>
+<th>action</th>
+<th>face</th>
+<th>what happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turns_left 3, banked 41, bag 0, alert 0</code></td>
+<td>2 (big die)</td>
+<td>+9</td>
+<td>bag = 9</td>
+</tr>
+<tr>
+<td><code>turns_left 3, banked 41, bag 9, alert 0</code></td>
+<td>2 (big die)</td>
+<td>noise</td>
+<td>alert = 1</td>
+</tr>
+<tr>
+<td><code>turns_left 3, banked 41, bag 9, alert 1</code></td>
+<td>1 (small die)</td>
+<td>+4</td>
+<td>bag = 13</td>
+</tr>
+<tr>
+<td><code>turns_left 3, banked 41, bag 13, alert 1</code></td>
+<td>1 (small die)</td>
+<td>noise</td>
+<td>alert = 2</td>
+</tr>
+<tr>
+<td><code>turns_left 3, banked 41, bag 13, alert 2</code></td>
+<td>0 (leave)</td>
+<td></td>
+<td>chest = 54, the turn ends</td>
+</tr>
+<tr>
+<td><code>turns_left 2, banked 54, bag 0, alert 0</code></td>
+<td>...</td>
+<td></td>
+<td>the next turn</td>
+</tr>
+</tbody>
+</table></div>
+<p>What else could have happened in this turn:</p>
+<ul>
+<li>In the third row, chest + bag is 50. A +12 of the big die would give 62. That is more than 60: the bag (9 gold)
+would be lost and the next turn would start with <code>turns_left 2, banked 41</code>.</li>
+<li>In the fifth row, one more noise would bring the alertness to 3: the bag (13 gold) would be lost.</li>
+<li>In the last row the thief needs 6 more. The big die can only help with +5. A +7, +9 or +12 tears the bag.</li>
+</ul>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>rows</th>
+<th>columns</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test.csv</code></td>
+<td>1,500</td>
+<td><code>id, turns_left, banked, bag, alert</code></td>
+<td>the states to answer</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td>1,500</td>
+<td><code>id, action</code></td>
+<td>the submission format (all 0)</td>
+</tr>
+<tr>
+<td><code>examples.csv</code></td>
+<td>30</td>
+<td><code>id, turns_left, banked, bag, alert, action, p_leave, p_small, p_big</code></td>
+<td>states with the answer</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>the starting notebook</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The id says what the state is: <code>T5_B32_G14_A1</code> is 5 turns left, 32 banked, 14 in the bag, alertness 1.</li>
+<li>All test states can happen in a real game. In all of them chest + bag is below 60.</li>
+<li>In all test states one action is clearly the best: its chance to win is at least 0.01 higher than the
+second best action. You do not have to break ties.</li>
+<li><code>examples.csv</code> is for checking your code. <code>action</code> is the best action. <code>p_leave</code>, <code>p_small</code> and <code>p_big</code> are
+the chances to win after action 0, 1 and 2 if the thief plays perfectly from then on (rounded to 4 digits).
+None of these states is in the test set.</li>
+<li>One more number to check: with perfect play from the first state (<code>turns_left 8, banked 0, bag 0, alert 0</code>)
+the thief wins with probability 0.8228.</li>
+</ul>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/the-dragons-dice/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, action</code>, one row per test state. <code>action</code> is <code>0</code>, <code>1</code> or <code>2</code>.</p>
+<p>The score is <strong>accuracy</strong>: the share of states where your action is the best action. The leaderboard shows it as a fraction: 0.52 means 52%.
+The public leaderboard uses half of the test states, the private leaderboard the other half.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>numpy, pandas, scipy, scikit-learn and PyTorch are allowed.</li>
+<li>No external data is needed. Everything is in the rules above.</li>
+<li>Individual work.</li>
+<li>A CPU is enough. A good solution runs in a few seconds.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code> uses a hand rule: leave when the bag has 15 or more gold. Otherwise roll the big die if even a
++12 cannot tear the bag. Otherwise roll the small die.
+It scores 0.540 on the public leaderboard and 0.505 on the private one.
+It is right on 16 of the 30 examples. Edit the cell marked <strong>YOUR SOLUTION</strong>.</p>
+<h2>Hints</h2>
+<ol>
+<li>The baseline never looks at <code>turns_left</code>. Should the thief play the same way in the first and in the last turn?</li>
+<li>In the last turn there is nothing to save for later. What is the chance to win after each action there?
+You can compute it by hand for a state like <code>turns_left 1, banked 58, bag 0, alert 2</code>.</li>
+<li>If you know the chance to win at the start of every state with <code>turns_left = 1</code>, what do you need to compute
+the chances for <code>turns_left = 2</code>?</li>
+<li>Inside one turn the bag never gets smaller and the alertness never gets smaller. In which order can you fill
+a table of values?</li>
+<li>The goal is the chance to reach exactly 60. It is not the most gold on average. Are these two the same?</li>
+<li>Check your numbers on <code>examples.csv</code> before you submit.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

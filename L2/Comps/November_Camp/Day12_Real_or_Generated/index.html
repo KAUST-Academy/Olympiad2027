@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Real or Generated? · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Real or Generated?</h1><p>November Camp — Day 12 · November 26</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day12.html">← November Camp — Day 12</a></p><p><a href="https://www.kaggle.com/competitions/genai-real-or-generated">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/genai-real-or-generated/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Tell real photos from generated images.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">5,000</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>Image generators can now make pictures that look like real photos. Some of these pictures are used to trick
+people. A tool that can tell a real photo from a generated picture is useful for news sites, schools and
+social media.</p>
+<p>Your job is to build a model that looks at one small colour image and says whether it was <strong>generated</strong> by an
+image generator (<code>1</code>) or is a <strong>real</strong> photo (<code>0</code>).</p>
+<p>This is <strong>binary image classification</strong>: one image in, one of two labels out.</p>
+<h2>Data overview</h2>
+<ul>
+<li><strong>15,000 train images</strong> with the label.</li>
+<li><strong>5,000 test images</strong> without the label.</li>
+</ul>
+<p>Every image is small: <strong>32 x 32 pixels</strong>, in colour. Every image shows one everyday object or animal, for example a
+car, a bird or a ship. The generated images were made to look like the real photos: the same kinds of subjects, the
+same size.</p>
+<p>Half of the train images are generated and half are real. The test images have the same mix. Real and generated
+images show the same subjects in the same numbers. No image appears twice, and no image appears in both train and
+test.</p>
+<p>All images were saved in exactly the same way: the same size, the same file format (JPEG) and the same JPEG
+quality. So the file itself (its format, size or settings) does not tell you the label. You have to look at the
+pixels. The ids are random: the number in an id and the order of the rows say nothing about the label.</p>
+<h2>How to load the files</h2>
+<p>Kaggle may show <code>train_images.zip</code> and <code>test_images.zip</code> as folders of images or as zip files. This code works for
+both. <code>load_image(id)</code> works for train and test images (the ids never repeat).</p>
+<pre><code class="language-python">import os, io, glob, zipfile
+import numpy as np, pandas as pd
+from PIL import Image
+
+DATA = &quot;/kaggle/input/genai-real-or-generated&quot;
+find = lambda name: sorted(glob.glob(f&quot;{DATA}/**/{name}&quot;, recursive=True) or glob.glob(f&quot;/kaggle/input/**/{name}&quot;, recursive=True))[0]
+train = pd.read_csv(find(&quot;train.csv&quot;))        # id, label (1 = generated, 0 = real)
+test = pd.read_csv(find(&quot;test.csv&quot;))          # id
+
+ROOT = os.path.dirname(find(&quot;train.csv&quot;))
+jpgs = glob.glob(f&quot;{ROOT}/**/R*.jpg&quot;, recursive=True)
+if jpgs:                                       # Kaggle unpacked the zips into folders
+    IMAGE_PATH = {os.path.basename(p)[:-4]: p for p in jpgs}
+    def load_image(iid):
+        return Image.open(IMAGE_PATH[iid]).convert(&quot;RGB&quot;)
+else:                                          # the zip files themselves
+    IMAGE_ZIP = {}
+    for z in [zipfile.ZipFile(find(&quot;train_images.zip&quot;)), zipfile.ZipFile(find(&quot;test_images.zip&quot;))]:
+        for name in z.namelist():
+            if name.endswith(&quot;.jpg&quot;):
+                IMAGE_ZIP[os.path.basename(name)[:-4]] = (z, name)
+    def load_image(iid):
+        z, name = IMAGE_ZIP[iid]
+        return Image.open(io.BytesIO(z.read(name))).convert(&quot;RGB&quot;)
+
+row = train.iloc[0]
+print(row.id, &quot;is&quot;, &quot;generated&quot; if row.label == 1 else &quot;real&quot;)
+load_image(row.id).resize((128, 128), Image.NEAREST)   # shows the image 4 times larger in a notebook
+
+X_train = np.stack([np.asarray(load_image(i)) for i in train.id])   # shape (15000, 32, 32, 3), values 0-255
+X_test = np.stack([np.asarray(load_image(i)) for i in test.id])     # shape (5000, 32, 32, 3)
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td><code>id, label</code></td>
+<td>15,000</td>
+<td>train images with their label (1 = generated, 0 = real)</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>id</code></td>
+<td>5,000</td>
+<td>test images, you predict the label</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, label</code></td>
+<td>5,000</td>
+<td>the submission format (every image gets label 0)</td>
+</tr>
+<tr>
+<td><code>train_images.zip</code></td>
+<td></td>
+<td>15,000 images</td>
+<td><code>train_images/R01234.jpg</code>, 32 x 32 pixels, 17 MB</td>
+</tr>
+<tr>
+<td><code>test_images.zip</code></td>
+<td></td>
+<td>5,000 images</td>
+<td><code>test_images/R01234.jpg</code>, 32 x 32 pixels, 6 MB</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>loads the data and writes a valid submission (no model)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/genai-real-or-generated/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, label</code> and one row for every test image. <code>label</code> is <code>1</code> (generated) or <code>0</code>
+(real), a whole number. A probability like 0.7 is not accepted: turn it into 0 or 1 first.</p>
+<p>The score is <strong>accuracy</strong>: the share of test images with the right label. Higher is better. The leaderboard shows
+it as a fraction (0.85 means 85%).</p>
+<p>The public leaderboard uses 30% of the test images. The private leaderboard uses the other 70% and decides the
+final ranking. Both parts have the same share of generated images. Choose your final submissions yourself.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>Individual work. No help from other people.</li>
+<li>No LLM assistants, chatbots or code copilots (ChatGPT, Gemini, Copilot, Claude and the like).</li>
+<li>No external data: no other images or datasets of any kind, and no labelling of test images by hand.</li>
+<li>Do not make new images with an image generator, and do not use any generator to help you label images.</li>
+<li>Allowed pretrained models:
+<ul>
+<li>ImageNet-pretrained models from torchvision or timm;</li>
+<li>the image encoders of DINOv2 models (for example <code>facebook/dinov2-small</code>) and of CLIP models (for example
+<code>openai/clip-vit-base-patch32</code>) from Hugging Face.</li>
+<li>Not allowed: models that were already trained to detect generated, fake or edited images.</li>
+</ul>
+</li>
+<li>You may also train any model from scratch on the given train images.</li>
+<li>Work in Kaggle Notebooks. A GPU is available. Internet is on, so you can download the allowed models.</li>
+</ul>
+<h2>Baseline</h2>
+<p>The baseline is the sample submission: it gives every test image the most common training label. Both labels have
+7,500 train images. On a tie we take the smaller label, <code>0</code> (real).</p>
+<p>It scores <strong>0.5000</strong> on the public leaderboard and <strong>0.5000</strong> on the private one.</p>
+<h2>Hints</h2>
+<ol>
+<li>Look at many real and many generated images side by side, 4 or 8 times larger. Can you see a difference?
+Compare the colour histograms of the two groups. Which group is darker? Which has more colour?</li>
+<li>Start simple. Compute a few numbers for every image (mean colour, contrast, how many pixels are pure black,
+how sharp the edges are) and train a decision tree or a logistic regression on them. How far do you get?</li>
+<li>A pretrained network turns every image into a vector of features. Keep it frozen and train a logistic regression
+on the features. The network expects larger images, so you have to make the 32 x 32 images bigger first. Does
+the size you choose (64, 112, 224) change the score?</li>
+<li>The clues are often tiny: texture, noise, very sharp or very smooth edges. A small CNN trained from scratch on the
+32 x 32 images can see these details directly. Try 2 or 3 blocks of convolutions and watch the validation
+accuracy after every epoch.</li>
+<li>Be careful with augmentation. A mirror image keeps every detail. Blur, strong zoom or heavy colour changes can
+remove exactly the clues you need. Test each augmentation on your validation set.</li>
+<li>Keep a validation set (part of the train images) and use it to choose your settings. The public leaderboard has
+only 1,500 images, and the private leaderboard decides the ranking.</li>
+<li>Does averaging the predictions over an image and its mirror image help? Does averaging two different models
+help? Look at the images your model gets wrong. Would you get them right?</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>The Lost Robot's Logbook · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>The Lost Robot's Logbook</h1><p>November Camp — Day 13 · November 27</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day13.html">← November Camp — Day 13</a></p><p><a href="https://www.kaggle.com/competitions/mock-lost-robot-logbook">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/mock-lost-robot-logbook/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Find the best action in hidden worlds from a robot's logbook.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">1,997</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A delivery robot worked in 120 different places, called <strong>worlds</strong>. In each world it tried to reach a charging
+station. Some places have traps. Some floors are slippery. The robot was a poor driver, and now it is gone.
+All that is left is its <strong>logbook</strong>: every step it took, and what happened.</p>
+<p>You cannot try anything yourself. You only have the logbook. This is <strong>offline reinforcement learning</strong>.</p>
+<p>Your job: for many states of every world, say which action a perfect robot would take there.</p>
+<h2>Data overview</h2>
+<ul>
+<li>Every world is a finite Markov decision process (MDP) with <strong>4 actions</strong>, numbered <code>0, 1, 2, 3</code>.</li>
+<li>The states of a world have integer ids. The ids are just names. They say nothing about where a state is.
+An action number does not mean the same thing in two different worlds.</li>
+<li>In each step the robot is in a state, chooses an action, gets a reward and lands in the next state.
+The result can be random: the same action in the same state can lead to different next states and rewards.</li>
+<li>Some states end the walk (<code>done = 1</code>): the goal, or a trap. Most other steps cost something (a negative reward).</li>
+<li>The <strong>discount</strong> is <code>gamma = 0.95</code>. The best action of a state is the one with the highest expected discounted
+return (the highest optimal Q value) in the <strong>true</strong> world, which you do not see.</li>
+<li>The robot had bad habits. It liked some actions more than others, and it tried some actions in some states
+rarely or never. Its walks started in some states much more often than in others.</li>
+<li>The test states are the states that appear in the <code>state</code> column of the logbook where one action is clearly the
+best: its Q value is at least 1 higher than the Q value of the second best action.</li>
+</ul>
+<p>Hidden: the true worlds (maps, slip chances, reward rules) and the best actions.</p>
+<p>Example (made up):</p>
+<pre><code>world episode step state action reward next_state done
+  7      3     0    412    2     -1      388       0    in state 412 the robot chose action 2 and landed in 388
+  7      3     1    388    2     -1      388       0    same action, but it stayed where it was
+  7      3     2    388    1    -20      903       1    action 1 led into a trap: the walk ends
+</code></pre>
+<h2>How to load the files</h2>
+<p>On Kaggle the files are in <code>/kaggle/input/mock-lost-robot-logbook</code>. If that folder does not exist, search for them:</p>
+<pre><code class="language-python">import glob, os
+import pandas as pd
+
+DATA = &quot;/kaggle/input/mock-lost-robot-logbook&quot;
+if not os.path.exists(os.path.join(DATA, &quot;train.csv&quot;)):
+    DATA = os.path.dirname(glob.glob(&quot;/kaggle/input/**/train.csv&quot;, recursive=True)[0])
+log = pd.read_csv(os.path.join(DATA, &quot;train.csv&quot;))
+test = pd.read_csv(os.path.join(DATA, &quot;test.csv&quot;))
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td><code>world, episode, step, state, action, reward, next_state, done</code></td>
+<td>441,029</td>
+<td>the logbook: one row per step of the robot</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>id, world, state</code></td>
+<td>1,997</td>
+<td>the states you must answer</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, label</code></td>
+<td>1,997</td>
+<td>a valid submission (the baseline)</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>the starter notebook</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>world</code> is 1 to 120. Each world has 24 to 69 states that appear in the logbook.</li>
+<li><code>episode</code> is one walk of the robot. Episodes are numbered from 0 inside each world. <code>step</code> counts the steps of the
+walk from 0. A walk ends when <code>done = 1</code>, or when it was stopped (after at most 40 steps; then the last row has <code>done = 0</code>).</li>
+<li><code>state</code> is where the robot was, <code>next_state</code> where it landed. Both are ids of the same world. The same id in two
+different worlds is two different states.</li>
+<li><code>reward</code> is the reward of that step. <code>done = 1</code> means the walk ended in <code>next_state</code>.</li>
+<li><code>id</code> in <code>test.csv</code> is a random name for one (world, state) pair.</li>
+</ul>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/mock-lost-robot-logbook/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p>Submit a file <code>submission.csv</code> with the columns <code>id, label</code> and one row for every id of <code>test.csv</code>.
+<code>label</code> is the best action: <code>0</code>, <code>1</code>, <code>2</code> or <code>3</code>.</p>
+<pre><code>id,label
+LB_db2ac4,1
+LB_c18c87,0
+...
+</code></pre>
+<p>The score is <strong>accuracy</strong>: the share of test states where your action is the best action. Guessing gives about 0.25.</p>
+<p>The test worlds are split in two parts. The <strong>public leaderboard</strong> uses 37 worlds (about 30% of the test rows).
+The <strong>private leaderboard</strong> uses the other 83 worlds (about 70%). Only the private leaderboard decides the ranking.
+You choose your final submissions yourself.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>Individual work. Do not share code or answers with other students.</li>
+<li>No LLM assistants, chatbots or copilots (ChatGPT, Claude, Gemini, Copilot and so on).</li>
+<li>No generative LLMs and no LLM APIs inside your solution.</li>
+<li>No external data. Everything you need is in the logbook.</li>
+<li>No pretrained models are needed, and none are allowed. Any library on Kaggle is fine (numpy, pandas,
+scikit-learn, PyTorch).</li>
+<li>Work in Kaggle Notebooks. A GPU is available and the Internet is on. A CPU is enough: good solutions run in
+seconds.</li>
+</ul>
+<h2>Baseline</h2>
+<p>The baseline copies the robot: for each test state it answers the action the robot used most often in that state
+(behaviour cloning; on a tie, the smallest action number). It does not plan at all.
+It scores <strong>0.248</strong> on the public leaderboard and <strong>0.274</strong> on the private leaderboard.
+This is <code>sample_submission.csv</code>.</p>
+<h2>Hints</h2>
+<ol>
+<li>Copying the robot is weak because the robot was bad. Plan instead: estimate the world from the counts
+(where does each action lead, what reward does it give) and run value iteration on your estimate.</li>
+<li>Look at what your model says about an action that was never tried in a state. What value does an empty row get?
+Is that value high or low compared to the other actions? Q-learning that starts at 0 has the same problem.
+Offline, &quot;unknown&quot; should not mean &quot;great&quot;.</li>
+<li>An action tried once or twice can look good by luck. Think about how much to trust a (state, action) pair with
+few samples, and what to assume when you know nothing about it.</li>
+<li>Look closely at the rewards. What does the reward of a step depend on? If you can pool samples from many rows,
+your estimates become much less noisy.</li>
+<li>You have no labels, but you can make your own: once you have a model of a world, pretend it is the true world,
+let a robot with the same habits write a new logbook in it, and check how often your method finds the best action.</li>
+<li>The worlds are not random graphs. A state has only a few neighbours, and an action does similar things in all
+states of the same world.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

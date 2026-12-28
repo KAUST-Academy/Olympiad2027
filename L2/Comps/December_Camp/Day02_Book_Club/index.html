@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Book Club · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Book Club</h1><p>December Camp — Day 2 · December 12</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../december-camp/day2.html">← December Camp — Day 2</a></p><p><a href="https://www.kaggle.com/competitions/ioai-book-club">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/ioai-book-club/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Predict how readers will rate books, including brand-new books with almost no ratings.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,rating</code></td>
+<td style="text-align:right">13,220</td>
+<td>Mean absolute error · lower is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A book club has 800 readers and 500 books. Every reader gives a book 1 to 5 stars after reading it.</p>
+<p>The club wants to recommend books. To do that it must guess <strong>how many stars a reader would give a book</strong> they have
+not rated yet. You get the ratings the club already knows and a short description of every book.</p>
+<p>Some books are <strong>new</strong>: they arrived recently, so almost nobody has rated them yet. The club still wants to know who
+will like them.</p>
+<p>Your job: for each (reader, book) pair in <code>test.csv</code>, predict the reader's rating.</p>
+<h2>Data overview</h2>
+<ul>
+<li>60,630 known ratings: who rated which book and how many stars.</li>
+<li>For every book: its genre, number of pages, year, whether it won a prize, whether it is part of a series, and its
+author.</li>
+</ul>
+<p>Nothing else is known about the readers: no age, no country, only the ratings they gave.</p>
+<h2>Worked example</h2>
+<pre><code>reader  book   rating          book   genre    pages  year  prize_winner  part_of_series  author
+U0007   B0101  5               B0101  fantasy  512    2011  1             1               A0042
+U0007   B0233  2               B0233  poetry   96     1978  0             0               A0007
+U0150   B0101  4
+
+test: id R00012, reader U0150, book B0233  -&gt;  your guess, for example 2.3
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>rows</th>
+<th>columns</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ratings_train.csv</code></td>
+<td>60,630</td>
+<td><code>user, book, rating</code></td>
+<td>the known ratings, 1 to 5 stars</td>
+</tr>
+<tr>
+<td><code>items.csv</code></td>
+<td>500</td>
+<td><code>book, genre, pages, year, prize_winner, part_of_series, author</code></td>
+<td>one row per book</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td>13,220</td>
+<td><code>id, user, book</code></td>
+<td>the pairs to predict</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td>13,220</td>
+<td><code>id, rating</code></td>
+<td>the submission format (3 stars everywhere)</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>the starting notebook</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Readers are <code>U0000</code> to <code>U0799</code>, books <code>B0000</code> to <code>B0499</code>, authors <code>A....</code>. 8 genres.</li>
+<li>Every reader in <code>test.csv</code> has at least 5 ratings in <code>ratings_train.csv</code>. Readers rated 5 to 402 books (median 54).</li>
+<li>Popular books have hundreds of ratings. 40 books are new: they have 0 to 3 ratings in <code>ratings_train.csv</code>.
+12 of them have no rating at all. About 2,400 test rows are about new books.</li>
+<li>No (reader, book) pair is in both files.</li>
+</ul>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/ioai-book-club/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, rating</code>, one row per test pair. <code>rating</code> can be any number (3.7 is fine).
+Predictions outside 1 to 5 only hurt you: clip them.</p>
+<p>The score is the <strong>mean absolute error (MAE)</strong>:</p>
+<p><strong>MAE</strong> = sum of the absolute differences between predicted and actual ratings, divided by the number of predictions.</p>
+<p><strong>Lower is better.</strong>
+Predicting 3 everywhere gives 1.02. Predicting the average rating everywhere gives 0.94.
+The public leaderboard uses half of the test rows, the private leaderboard the other half.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>numpy, pandas, scipy, scikit-learn and PyTorch are allowed.</li>
+<li>No external data. Everything is in the files above.</li>
+<li>Individual work.</li>
+<li>A CPU is enough. Good solutions run in under a minute.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code> predicts <code>average rating + reader bias + book bias</code>. A reader bias says how generous the reader is,
+a book bias how good the book is. Both are shrunk towards 0 when there are few ratings.
+It scores <strong>0.945</strong> on the public leaderboard and <strong>0.942</strong> on the private one.
+Edit the cell marked <strong>YOUR SOLUTION</strong>.</p>
+<h2>Hints</h2>
+<ol>
+<li>Two readers who agreed in the past will probably agree again. Two books that the same readers liked are probably
+alike. Which one is easier to compute here: similar readers or similar books?</li>
+<li>Every reader has a taste and every book has a style. Can you learn both as short vectors, so that their dot
+product explains what the biases cannot?</li>
+<li>A new book with no ratings has no style vector. But it has a genre, a length, a year and an author. Books with the
+same description were rated in a certain way.</li>
+<li>Do not trust a book with 2 ratings as much as a book with 200. Mix the two answers by the number of ratings.</li>
+<li>Hold out some of your own training ratings, including some books you pretend are new, and measure MAE there
+before you submit.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

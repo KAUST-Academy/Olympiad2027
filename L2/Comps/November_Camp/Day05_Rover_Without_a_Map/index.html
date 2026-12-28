@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Rover Without a Map · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Rover Without a Map</h1><p>November Camp — Day 5 · November 18</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day5.html">← November Camp — Day 5</a></p><p><a href="https://www.kaggle.com/competitions/rover-without-a-map">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/rover-without-a-map/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>A rover on a plain with hidden craters and one base. From the logbook of its random drives, find the best move for every position.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,action</code></td>
+<td style="text-align:right">1,200</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A rover has to drive to its base on 4 landing sites. Each site is a square area.
+Somewhere on each site there are <strong>craters</strong> and one <strong>base</strong>. Nobody gave us a map.</p>
+<p>All we have is a <strong>logbook</strong>. A test rover drove around every site at random and wrote down every move:
+where it was, which way it moved, where it ended up, and what happened.</p>
+<p>Your job: for each listed position on each site, say <strong>which way to move first</strong>.</p>
+<p>The position is two real numbers, <code>x</code> and <code>y</code>.
+There is no list of states any more. You have to decide what a &quot;state&quot; is.</p>
+<h2>What you know</h2>
+<p>Given:</p>
+<ul>
+<li>Each site is the square <code>0 &lt;= x &lt;= 10</code>, <code>0 &lt;= y &lt;= 10</code>.</li>
+<li>The actions: <code>0</code> = up (y + 1), <code>1</code> = right (x + 1), <code>2</code> = down (y - 1), <code>3</code> = left (x - 1).</li>
+<li>A move is about 1 long, but never exactly: the rover slips a little in a random direction on every move.</li>
+<li>The border of the area stops the rover.</li>
+<li>Rewards: landing in a crater gives -1, landing in the base gives +1, every other move gives 0.
+A crater or the base ends the drive. Only the point where a move ends counts, not the path of the move.</li>
+<li>The best move is the one with the highest expected discounted return, with discount <code>gamma = 0.95</code>.</li>
+<li>The logbook of the random test rover.</li>
+</ul>
+<p>Hidden:</p>
+<ul>
+<li>Where the craters are, how many there are, and how big they are. They are circles.</li>
+<li>Where the base is. It is a circle too.</li>
+<li>How large the slip is.</li>
+<li>Each site may have a steady wind that pushes every move a little in one direction.</li>
+</ul>
+<p>The craters and the base show only through the rewards in the logbook.</p>
+<h2>Worked example</h2>
+<pre><code>site episode  t      x      y  action  reward  next_x  next_y  done
+   1      17  0  4.210  7.530       1       0   5.340   7.410     0     chose right, moved about 1 to the right
+   1      17  1  5.340  7.410       1       0   6.180   7.600     0     chose right again
+   1      17  2  6.180  7.600       0      -1   6.050   8.720     1     chose up, landed in a crater: the drive ends
+</code></pre>
+<p>Somewhere near (6.05, 8.72) there is a crater on site 1. The logbook never says more than that.</p>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>rows</th>
+<th>columns</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logbook.csv</code></td>
+<td>48,020</td>
+<td><code>site, episode, t, x, y, action, reward, next_x, next_y, done</code></td>
+<td>the random drives of the test rover</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td>1,200</td>
+<td><code>id, site, x, y</code></td>
+<td>the positions to answer</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td>1,200</td>
+<td><code>id, action</code></td>
+<td>the submission format</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>the starting notebook</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Sites are numbered 1 to 4. Each site has about 12,000 logged moves and 300 test positions.</li>
+<li>An episode is one drive of the test rover. It starts at a random free position. In every move the rover picks one
+of the four actions at random. The drive ends in a crater or at the base (<code>done</code> = 1), or after 40 moves
+(<code>done</code> stays 0).</li>
+<li><code>x, y</code> is the position before the move, <code>next_x, next_y</code> the position after it.</li>
+<li>The id says where the position belongs: <code>S2_P0117</code> is position number 117 of site 2.</li>
+<li>The test positions are free positions where one first move is clearly better than the other three.</li>
+</ul>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/rover-without-a-map/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, action</code>, one row per test position. <code>action</code> is <code>0</code>, <code>1</code>, <code>2</code> or <code>3</code>.</p>
+<p>The score is <strong>accuracy</strong>: the share of positions where your move is the best first move. The leaderboard shows it as a fraction (0.75 means 75%). Guessing gives 25%.
+The public leaderboard uses half of the test positions, the private leaderboard the other half.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>numpy, pandas, scipy, scikit-learn and PyTorch are allowed.</li>
+<li>No external data is needed. Everything is in the three data files.</li>
+<li>Individual work.</li>
+<li>A CPU is enough. Good solutions run in less than a minute.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code> is the Q-learning of the lecture. It cuts each site into 5 x 5 square cells and uses the cell
+as the state. Then it goes over the logged moves 30 times and applies the Q-learning update to each move.
+It never drives the rover itself. The answer for a test position is the best action in the Q-table of its cell.
+It scores 0.700 on the public leaderboard and 0.665 on the private one.
+Edit the cell marked <strong>YOUR SOLUTION</strong>. The number of cells is the first line of that cell.</p>
+<h2>Hints</h2>
+<ol>
+<li>A Q-table needs a finite list of states. How do you turn <code>(x, y)</code> into one? Is a square grid the only way?</li>
+<li>What happens with very large cells? What happens with very small cells? Count the logged moves per cell and
+action before you trust a Q-value.</li>
+<li>Where are the craters? Which rows of the logbook tell you? Where is the base?</li>
+<li>Some cells were never visited, or one of their actions was never tried. What does your table say there?
+What should it say?</li>
+<li>Two positions 0.1 apart have almost the same Q-values. Does your method know that?</li>
+<li>Could something other than a table give a Q-value for any <code>(x, y)</code>? What would you train it on?</li>
+<li>Q-learning reads each logged move many times in the baseline. Is there a way to use all moves of a cell at once?</li>
+<li>There are no answers to test on. But you know the rules: build your own site, put craters and a base on it, let
+a random rover drive, and test your method where you know the truth.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

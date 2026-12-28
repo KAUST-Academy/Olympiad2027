@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>The Noisy Crowd · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>The Noisy Crowd</h1><p>November Camp — Day 7 · November 21</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day7.html">← November Camp — Day 7</a></p><p><a href="https://www.kaggle.com/competitions/exam-d1-the-noisy-crowd">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/exam-d1-the-noisy-crowd/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Thousands of photo labels from volunteers who disagree, and only 20 trusted ones. Find the true class of every photo.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">3,000</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A museum has thousands of small photos. Each photo shows one of <strong>10 classes</strong>. The museum asked volunteers to
+sort the photos. Labels from volunteers are cheap, so there are many of them, but the volunteers often disagree.</p>
+<p>Some volunteers are careful. Some are in a hurry. One of them never really looked at the photos. One keeps mixing
+up two pairs of classes. One answers the same class whenever he is not sure. Nobody tells you who is who.</p>
+<p>The curator, an expert, labeled only <strong>2 photos per class</strong> herself. Her 20 labels are always right.</p>
+<p>Your job: predict the class of each of the 3,000 test photos.</p>
+<h2>The classes</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>label</th>
+<th>class</th>
+<th>label</th>
+<th>class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>aircraft</td>
+<td>5</td>
+<td>dog</td>
+</tr>
+<tr>
+<td>1</td>
+<td>bird</td>
+<td>6</td>
+<td>frog</td>
+</tr>
+<tr>
+<td>2</td>
+<td>car</td>
+<td>7</td>
+<td>horse</td>
+</tr>
+<tr>
+<td>3</td>
+<td>cat</td>
+<td>8</td>
+<td>ship</td>
+</tr>
+<tr>
+<td>4</td>
+<td>deer</td>
+<td>9</td>
+<td>truck</td>
+</tr>
+</tbody>
+</table></div>
+<h2>What you get</h2>
+<ul>
+<li><strong>Crowd labels</strong> (<code>annotations.csv</code>): 11,000 crowd photos, 25,531 labels from 19 volunteers. Every photo has
+1 to 5 labels. Some volunteers labeled many photos, some only a few.</li>
+<li><strong>Gold labels</strong> (<code>gold.csv</code>): the curator's 20 labels. These 20 photos are also in the crowd pool, so you can
+compare each volunteer with the curator.</li>
+<li><strong>Features</strong> (<code>features.npz</code>): 384 numbers for every crowd photo and every test photo. They come from the
+pretrained model DINOv2-small (<code>facebook/dinov2-small</code>, CLS token, photo resized to 224x224). You do not need a
+GPU to use them.</li>
+<li><strong>Photos</strong> (<code>images.npz</code>): the photos themselves, 32x32 pixels, RGB, if you want to compute your own features
+or fine-tune a network.</li>
+</ul>
+<h2>What is hidden</h2>
+<ul>
+<li>How reliable each volunteer is, and what kind of mistakes each one makes.</li>
+<li>The true class of the crowd photos (except the 20 gold photos).</li>
+<li>The true class of the test photos. The test photos have no crowd labels.</li>
+</ul>
+<h2>How to load the files</h2>
+<pre><code class="language-python">import numpy as np, pandas as pd
+ann = pd.read_csv(&quot;annotations.csv&quot;)            # image_id, annotator_id, label
+gold = pd.read_csv(&quot;gold.csv&quot;)                  # image_id, label
+f = np.load(&quot;features.npz&quot;)                     # crowd_ids, crowd (11000, 384), test_ids, test (3000, 384)
+im = np.load(&quot;images.npz&quot;)                      # crowd_ids, crowd (11000, 32, 32, 3), test_ids, test (3000, 32, 32, 3)
+test = pd.read_csv(&quot;test.csv&quot;)                  # id, in the same order as f[&quot;test_ids&quot;]
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns or keys</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>annotations.csv</code></td>
+<td><code>image_id, annotator_id, label</code></td>
+<td>25,531</td>
+<td>one row per volunteer label</td>
+</tr>
+<tr>
+<td><code>gold.csv</code></td>
+<td><code>image_id, label</code></td>
+<td>20</td>
+<td>the curator's labels, 2 per class</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>id</code></td>
+<td>3,000</td>
+<td>the test photos</td>
+</tr>
+<tr>
+<td><code>features.npz</code></td>
+<td><code>crowd_ids, crowd, test_ids, test</code></td>
+<td>11,000 + 3,000</td>
+<td>DINOv2-small features, 384 numbers per photo</td>
+</tr>
+<tr>
+<td><code>images.npz</code></td>
+<td><code>crowd_ids, crowd, test_ids, test</code></td>
+<td>11,000 + 3,000</td>
+<td>the photos, 32x32x3, uint8</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, label</code></td>
+<td>3,000</td>
+<td>the submission format</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>the baseline notebook</td>
+</tr>
+</tbody>
+</table></div>
+<p>Crowd photo ids look like <code>C05678</code>, test photo ids like <code>X01234</code>. The ids are random: the number, the row order
+and the file order say nothing about the class. Every class has the same number of test photos.</p>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/exam-d1-the-noisy-crowd/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with columns <code>id, label</code>: one row per test photo, <code>label</code> is an integer from 0 to 9.</p>
+<p>The score is <strong>accuracy</strong>: the share of test photos with the correct label, higher is better. The leaderboard shows
+it as a fraction (0.75 means 75%). The public leaderboard uses 30% of the test photos. The private leaderboard uses
+the other 70% and decides the final ranking. The sample submission (every photo gets the class the crowd says most
+often) scores 0.10000 public, 0.10000 private.</p>
+<h2>Exam rules</h2>
+<ul>
+<li>Individual work. No help from other people.</li>
+<li>No LLM assistants or chatbots (ChatGPT, Gemini, Copilot, Claude and the like).</li>
+<li>No external data: no other datasets of any kind, and no labelling of photos by hand.</li>
+<li>Allowed pretrained models: DINOv2 from Hugging Face (<code>facebook/dinov2-small</code>, <code>-base</code>, <code>-large</code>, <code>-giant</code>) and
+ImageNet-pretrained models from torchvision or timm. No CLIP or other image-text models.</li>
+<li>Allowed libraries: numpy, pandas, scipy, scikit-learn, PyTorch (with torchvision, timm, transformers to load the
+allowed models), matplotlib.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code>: every volunteer gets one vote. Each crowd photo gets the class with the most votes; on a tie,
+the lowest class number wins. Then logistic regression learns from the features of all 11,000 crowd photos with
+these labels and predicts the test photos. It runs on a CPU in under a minute.</p>
+<p>It scores <strong>0.76000 public, 0.76143 private</strong> (76.0% and 76.1% of the test photos). Edit only the cell marked <strong>YOUR SOLUTION</strong>.</p>
+<h2>Hints</h2>
+<ol>
+<li>Do all volunteers deserve the same vote?</li>
+<li>The curator's 20 labels are expensive. What can they tell you about each volunteer?</li>
+<li>You can also compare a volunteer with the other volunteers on the photos they share. Who agrees with whom?</li>
+<li>A volunteer who is always wrong in the same way is still useful. How?</li>
+<li>Some photos were only labeled by people you do not trust. What else can you use for those photos?</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

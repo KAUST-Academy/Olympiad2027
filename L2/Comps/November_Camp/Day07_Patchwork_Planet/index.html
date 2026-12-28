@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Patchwork Planet · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Patchwork Planet</h1><p>November Camp — Day 7 · November 21</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day7.html">← November Camp — Day 7</a></p><p><a href="https://www.kaggle.com/competitions/exam-d1-patchwork-planet">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/exam-d1-patchwork-planet/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>New satellite scenes stitched from many pieces of land. Label every block of every scene with its land-cover class.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">345,600</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A satellite flies over a strange planet. Its land is a patchwork: forests next to fields, towns next to lakes,
+with wiggly borders between them. The mapping team wants a land-cover map. For <strong>every pixel</strong> of every image
+they want to know what kind of land it shows.</p>
+<p>This is <strong>semantic segmentation</strong>: not one label per image, but one label per pixel.</p>
+<p>Every image is 96 x 96 pixels and has 3 to 8 regions. Each region shows one kind of land. The scenes were made
+for this exam by stitching together pieces of real satellite photos (about 10 m per pixel), so you will not find
+them anywhere else.</p>
+<h2>The 7 classes</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>what it looks like</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>natural_vegetation</code></td>
+<td>forest (dark green, fine bumpy texture) or wild herb land (patchy green and brown, no straight lines)</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>annual_crop</code></td>
+<td>fields that are sown every year: flat fields with straight edges, often stripes; green, yellow or brown</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>permanent_crop</code></td>
+<td>orchards and vineyards: rows of trees or vines, fine regular stripes or dots</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>pasture</code></td>
+<td>grass land for animals: smooth, even green, little structure</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>built_up</code></td>
+<td>houses, streets, factories and big roofs: grey, white and red-brown, many small sharp edges</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>highway</code></td>
+<td>a wide grey road that crosses fields or green land</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>water</code></td>
+<td>lakes and sea (dark, smooth, blue or almost black) or a river (a dark band through green land)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Some classes look alike. Annual crop, permanent crop and pasture are all green or brown fields.
+A highway and a river are both a line through green land. Colour alone is not enough.</p>
+<p>Not every part of a region shows its typical thing. A highway region can be so small that it holds only the
+fields next to the road. Such pixels still have the label <code>highway</code>.</p>
+<p><code>classes.csv</code> has the ids and names. Its column <code>made_from</code> names the classes of the photo collection the pieces
+were cut from. You may not use that collection (see the rules).</p>
+<h2>Data overview</h2>
+<ul>
+<li><code>train.npz</code>: 2,400 training images with their full masks.</li>
+<li><code>test.npz</code>: 600 test images without masks.</li>
+</ul>
+<pre><code class="language-python">import numpy as np
+train = np.load(&quot;train.npz&quot;)
+X_train, M_train = train[&quot;images&quot;], train[&quot;masks&quot;]   # (2400, 96, 96, 3) uint8, (2400, 96, 96) uint8
+test = np.load(&quot;test.npz&quot;)
+X_test, test_ids = test[&quot;images&quot;], test[&quot;ids&quot;]       # (600, 96, 96, 3) uint8, 600 names like &quot;T0123&quot;
+print(M_train[0, :5, :5])                            # class id (0-6) of the top-left pixels of image 0
+</code></pre>
+<p><code>M_train[i, y, x]</code> is the class of pixel <code>(y, x)</code> of training image <code>i</code>. <code>y</code> is the row (0 is the top),
+<code>x</code> the column (0 is the left).</p>
+<h2>Blocks and ids</h2>
+<p>You do not submit 96 x 96 labels per image. Each test image is cut into <strong>blocks of 4 x 4 pixels</strong>, which gives a
+grid of <strong>24 x 24 blocks</strong>. You submit one label per block.</p>
+<ul>
+<li>The block in row <code>r</code> and column <code>c</code> (both 0 to 23, counted from the top left) covers the pixels
+<code>y = 4r ... 4r+3</code> and <code>x = 4c ... 4c+3</code>.</li>
+<li>Its id is the image name, the row and the column: <code>T0123_r05_c17</code> is row 5, column 17 of image <code>T0123</code>.
+Row and column always have two digits.</li>
+<li><strong>The true label of a block is the most common class among its 16 pixels in the true mask. If two classes have
+the same count (for example 8 and 8), the class with the smaller id wins.</strong></li>
+</ul>
+<p>This turns a predicted mask into the submission rows (the same code is in the baseline notebook):</p>
+<pre><code class="language-python">def mask_to_blocks(masks):                 # (N, 96, 96) pixel classes -&gt; (N, 24, 24) block labels
+    n = len(masks)
+    counts = np.stack([(masks == c).reshape(n, 24, 4, 24, 4).sum(axis=(2, 4)) for c in range(7)], -1)
+    return counts.argmax(axis=-1)          # argmax takes the first largest count = the smaller class id
+
+def blocks_to_rows(blocks, ids):           # (N, 24, 24) block labels -&gt; submission table
+    rows = [f&quot;{t}_r{r:02d}_c{c:02d}&quot; for t in ids for r in range(24) for c in range(24)]
+    return pd.DataFrame({&quot;id&quot;: rows, &quot;label&quot;: np.asarray(blocks).reshape(-1).astype(int)})
+</code></pre>
+<p>You can also predict the block labels directly, without a full mask. Only the block labels are scored.</p>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>size</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.npz</code></td>
+<td>56 MB</td>
+<td><code>images</code> (2400, 96, 96, 3) uint8, <code>masks</code> (2400, 96, 96) uint8</td>
+</tr>
+<tr>
+<td><code>test.npz</code></td>
+<td>14 MB</td>
+<td><code>images</code> (600, 96, 96, 3) uint8, <code>ids</code> (600,) the image names <code>T0000</code> ... <code>T0599</code></td>
+</tr>
+<tr>
+<td><code>classes.csv</code></td>
+<td>1 KB</td>
+<td><code>class_id, name, made_from</code></td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td>5.5 MB</td>
+<td>345,600 rows <code>id, label</code>: every block gets class 3 (<code>pasture</code>), the most common block class in training</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td>the starting notebook</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/exam-d1-patchwork-planet/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, label</code> and one row per block of every test image:
+600 images x 576 blocks = 345,600 rows. <code>label</code> is a whole number from 0 to 6.</p>
+<p>The score is the <strong>accuracy</strong> over all blocks: the share of blocks whose label is right. 1.0 is perfect.
+The 7 classes cover about the same area, so no class is much bigger than the others.
+The sample submission scores 0.1418 on the public leaderboard and 0.1326 on the private one.</p>
+<p>The public leaderboard uses 30% of the test images (all blocks of those images). The other 70% make the private
+leaderboard, and the private leaderboard decides the ranking. Choose your final submissions yourself.</p>
+<h2>Exam rules</h2>
+<ul>
+<li>Individual work. No talking to other students.</li>
+<li>No LLM assistants, chatbots or code copilots.</li>
+<li>No external data: no other datasets of any kind. Use only the files of this competition.</li>
+<li>Allowed pretrained models: ImageNet-pretrained models from torchvision or timm, and DINOv2 from Hugging Face.</li>
+<li>Allowed libraries: numpy, pandas, scikit-learn, PyTorch, torchvision, timm, segmentation-models-pytorch,
+opencv, scikit-image.</li>
+<li>Work in Kaggle Notebooks. A GPU (T4 or P100) is available.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code> looks at one pixel at a time. It describes a pixel by its colour (R, G, B) and the mean colour of
+the 7 x 7 window around it. A random forest learns the class from 100,000 random training pixels. It predicts
+every test pixel, and each block takes the majority of its 16 pixels. It runs in under a minute on a CPU.</p>
+<p>It scores <strong>0.5039</strong> on the public leaderboard and <strong>0.4914</strong> on the private one (accuracy).</p>
+<p>Edit the cell marked <strong>YOUR SOLUTION</strong>. It must produce <code>test_blocks</code>, an array of shape (600, 24, 24).</p>
+<h2>Hints</h2>
+<ol>
+<li>Two classes have almost the same colour. What else differs between them? How big must a window be to see it?</li>
+<li>The baseline decides every pixel from its colour and a tiny window around it. Neighbouring pixels almost always
+have the same class. Which kind of model looks at a large neighbourhood?</li>
+<li>Your network outputs one label (or one score per class) per pixel. How do you turn that into one label per
+block? Is a majority of 16 labels the same as the best class of the 16 averaged scores?</li>
+<li>Every region has one class. If most blocks of a region say <code>pasture</code> and a few say <code>annual_crop</code>, which answer is
+more likely right for those few? Can you clean up a predicted map after the model has made it?</li>
+<li>The training images are few. What augmentations keep a satellite image a valid satellite image? Is &quot;up&quot; special
+in a photo taken from above?</li>
+<li>There is no answer key for the test images. How do you measure your progress without the leaderboard?</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

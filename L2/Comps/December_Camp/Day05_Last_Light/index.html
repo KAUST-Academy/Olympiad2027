@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Last Light · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Last Light</h1><p>December Camp — Day 5 · December 25</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../december-camp/day5.html">← December Camp — Day 5</a></p><p><a href="https://www.kaggle.com/competitions/iaio-last-light">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/iaio-last-light/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>For each row, predict how many points you gain or lose by waiting instead of stopping now.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,value</code></td>
+<td style="text-align:right">8,000</td>
+<td>Mean absolute error · lower is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>What do I submit?</h2>
+<p>For every row in <code>test.csv</code>, predict <strong>one number</strong>. How many points do you expect to gain or lose if you wait instead of stopping now?</p>
+<p><strong>value = expected score if you wait first − expected score if you stop now</strong></p>
+<p>If stopping is worth 6 points and waiting is worth 8, submit <strong>2</strong>. If stopping is worth 6 and waiting is worth 5, submit <strong>−1</strong>. If they tie, submit <strong>0</strong>. Keep the sign and the size of the difference.</p>
+<p>Here are the first two rows of <code>train.csv</code>, rounded to six decimals.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th style="text-align:right">Stop now</th>
+<th style="text-align:right">Wait first</th>
+<th style="text-align:right">value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>698278</td>
+<td style="text-align:right">19.221447</td>
+<td style="text-align:right">15.907013</td>
+<td style="text-align:right">−3.314434</td>
+</tr>
+<tr>
+<td>542281</td>
+<td style="text-align:right">2.984258</td>
+<td style="text-align:right">3.871322</td>
+<td style="text-align:right">0.887063</td>
+</tr>
+</tbody>
+</table></div>
+<h2>How does a row work?</h2>
+<p>Each row is a separate game. There are two possible states, <strong>clear</strong> and <strong>dusty</strong>. You cannot see the state directly. You get ten imperfect readings in <code>history</code>. The last reading is for the current turn.</p>
+<p>You have two choices.</p>
+<ul>
+<li><strong>Stop.</strong> Take <code>clear_pay</code> points if the state is clear or <code>dust_pay</code> if it is dusty. The game ends.</li>
+<li><strong>Wait.</strong> Pay <code>cost</code> now. The state may change. You get a new reading and one fewer turn. Multiply the score from that next turn onward by <code>gamma</code>.</li>
+</ul>
+<p>The column <code>slots</code> counts turns left, including this one. With one turn left, you must stop.</p>
+<p><strong>Wait first</strong> means you have to wait on this turn. After that, choose whichever action gives the higher expected score given the readings you have seen. You can wait again if you have time.</p>
+<h2>Try a row with two turns left</h2>
+<p>Suppose the readings tell you there is a 75% chance of dust now. If you wait, there will be a 50% chance of dust next turn. Stopping pays 10 in clear conditions or 2 in dust. Waiting costs 1 and <code>gamma</code> is 0.9.</p>
+<ol>
+<li><strong>Stop now.</strong> You expect 0.25 × 10 + 0.75 × 2 = <strong>4 points</strong>.</li>
+<li><strong>Wait first.</strong> Next turn you must stop. You expect 0.50 × 10 + 0.50 × 2 = 6 points then. After the discount and cost, that is 0.9 × 6 − 1 = <strong>4.4 points</strong> now.</li>
+<li><strong>Submit 4.4 − 4 = 0.4.</strong></li>
+</ol>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What to do with it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td>Use 10,000 rows with known answers to train or check your method.</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td>Predict <code>value</code> for these 8,000 rows.</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td>Keep the IDs and replace the zeros with your predictions.</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td>Run the starter notebook to create <code>submission.csv</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row is independent. The numbers in that row apply for the whole game.</p>
+<h2>How to read the columns</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Row identifier. Copy it into your submission.</td>
+</tr>
+<tr>
+<td><code>prior</code></td>
+<td>Probability of dust just before the first reading.</td>
+</tr>
+<tr>
+<td><code>history</code></td>
+<td>Ten readings from oldest to newest. H suggests dust, L suggests clear, and ? means missing.</td>
+</tr>
+<tr>
+<td><code>hit</code></td>
+<td>Probability of seeing H if the state is dusty.</td>
+</tr>
+<tr>
+<td><code>false_alarm</code></td>
+<td>Probability of seeing H if the state is clear.</td>
+</tr>
+<tr>
+<td><code>clear_to_dust</code></td>
+<td>Probability of going from clear to dusty in one turn.</td>
+</tr>
+<tr>
+<td><code>dust_to_clear</code></td>
+<td>Probability of going from dusty to clear in one turn.</td>
+</tr>
+<tr>
+<td><code>clear_pay</code>, <code>dust_pay</code></td>
+<td>Points for stopping in each state.</td>
+</tr>
+<tr>
+<td><code>cost</code></td>
+<td>Points you pay immediately each time you wait.</td>
+</tr>
+<tr>
+<td><code>gamma</code></td>
+<td>Factor applied to future points for each turn you wait.</td>
+</tr>
+<tr>
+<td><code>slots</code></td>
+<td>Number of turns left, including now. Ranges from 2 to 9.</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>Expected score for waiting first minus expected score for stopping now. Only in training data.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>How to use the ten readings</h2>
+<ol>
+<li>Start with <code>prior</code>. Use the first character immediately. Do not advance time before it.</li>
+<li>Between each pair of characters, advance the state probabilities by one turn. Then use the next reading to update them.</li>
+<li>A <code>?</code> gives no new evidence. Time still passes. Stop updating after the last character. You are now at the current turn.</li>
+</ol>
+<p>You pay nothing for these ten readings. They do not reduce <code>slots</code>. Future readings are always H or L. Given the true states, sensor errors are independent across turns.</p>
+<h2>A probability example</h2>
+<p>Suppose you estimate a 75% chance of dust now, <code>clear_to_dust = 0.2</code> and <code>dust_to_clear = 0.4</code>.</p>
+<ul>
+<li>There is a 25% chance it is clear now. That contributes 0.25 × 0.2 = 0.05 to the chance of dust next turn.</li>
+<li>There is a 75% chance it is dusty now. Dust persists with probability 1 − 0.4 = 0.6. That contributes 0.75 × 0.6 = 0.45.</li>
+</ul>
+<p>Together these give <strong>0.50</strong> before the next reading. This is the 50% used in the two-turn example on the Overview page.</p>
+<p>If you later observe H, update your estimate using <code>hit</code> and <code>false_alarm</code>. For L, use their complements. The reading is evidence about the state. It can be wrong.</p>
+<h2>Submission and evaluation</h2>
+<p>Predict <strong>value = expected score for waiting first − expected score for stopping now</strong>. Enter a signed number of points for each row. After the first wait, assume the best possible decisions using the readings available at each turn.</p>
+<p>We use <strong>mean absolute error (MAE)</strong>. Lower is better. If the correct value is −3 and you predict −1, your error is 2 points even though both numbers favor stopping.</p>
+<p>The public leaderboard uses 2,800 rows. The final ranking uses the other 5,200. We calculate the answers from the supplied probabilities and round to nine decimal places.</p>
+<h2>Submission format</h2>
+<p>Copy <code>sample_submission.csv</code>. Keep its 8,000 IDs in order and replace the zeros with your predictions. Use the two columns <code>id,value</code> and save as <code>submission.csv</code>. Keep at least six decimal places.</p>
+<p>Example format with made-up predictions for the first two test IDs</p>
+<pre><code class="language-csv">id,value
+762227,0.400000
+838283,-2.183510
+</code></pre>
+<h2>Where should I start?</h2>
+<p>Run <a href="starter.ipynb" download><code>starter.ipynb</code></a> to create a valid submission. Then edit the cell marked <strong>YOUR SOLUTION</strong>. Check your predictions against <code>train.csv</code> before submitting.</p>
+<p>Start with rows where <code>slots = 2</code>. Use the Data tab to work out the chance of dust from the readings. For longer games, consider what you would do after each possible next reading, H or L. You can make a different choice for each reading.</p>
+<p>You may use a regression model or calculate the scores directly. Kaggle scores the average absolute error in your predicted numbers. Lower is better.</p>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

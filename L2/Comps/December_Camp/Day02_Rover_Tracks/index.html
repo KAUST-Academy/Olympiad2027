@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Rover Tracks · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Rover Tracks</h1><p>December Camp — Day 2 · December 12</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../december-camp/day2.html">← December Camp — Day 2</a></p><p><a href="https://www.kaggle.com/competitions/ioai-rover-tracks">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/ioai-rover-tracks/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Track rovers from noisy GPS, wheel speed and a gyro.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,value</code></td>
+<td style="text-align:right">36,000</td>
+<td>Mean absolute error · lower is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>60 rovers drove across a flat desert for 300 seconds each. We want to know <strong>where each rover really was at every
+second</strong>. Nobody measured that directly. All we have are the rover's own sensors, and every sensor lies a little.</p>
+<h2>What you know</h2>
+<p>Given, for every second <code>t</code> of every rover:</p>
+<ul>
+<li><strong>GPS</strong> <code>gps_x, gps_y</code> (metres). Usually a few metres off. Sometimes much further off (the signal bounced off a
+rock). Sometimes empty (no signal for a few seconds).</li>
+<li><strong>Wheel speed</strong> <code>wheel_speed</code> (metres per second). Noisy. Each rover's wheels may be a little bigger or smaller than
+they should be, so its speed can be off by a few percent all the time.</li>
+<li><strong>Gyro</strong> <code>gyro</code> (radians per second, positive = turning left). How fast the rover turns. Noisy, with a small constant
+error that is different on every rover.</li>
+<li>For 60 <strong>training</strong> rovers, also the true position <code>x, y</code>.</li>
+</ul>
+<p>Hidden:</p>
+<ul>
+<li>The true position of the 60 <strong>test</strong> rovers.</li>
+<li>How strong each kind of sensor error is. You can measure that on the training rovers.</li>
+</ul>
+<p>The rovers drive like real vehicles: the speed changes slowly, and they go straight for a while, then turn for a
+while. One reading per second. The x axis points east, the y axis north.</p>
+<h2>Worked example</h2>
+<pre><code>track  t   gps_x    gps_y    wheel_speed  gyro      x (train only)  y (train only)
+T001   0   362.04   1281.69  3.727        -0.0039   357.87          1279.83
+T001   1   363.25   1281.17  3.452        -0.0041   360.50          1277.05
+T001   2                     3.610        -0.0012   363.12          1274.21     GPS missing at t = 2
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>rows</th>
+<th>columns</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td>18,000</td>
+<td><code>track, t, gps_x, gps_y, wheel_speed, gyro, x, y</code></td>
+<td>60 rovers x 300 seconds, with the truth</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td>18,000</td>
+<td><code>track, t, gps_x, gps_y, wheel_speed, gyro</code></td>
+<td>60 other rovers, no truth</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td>36,000</td>
+<td><code>id, value</code></td>
+<td>the submission format</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>the starting notebook</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>t</code> runs from 0 to 299. The GPS is never missing at <code>t = 0</code>.</li>
+<li>About 9% of the GPS readings are empty.</li>
+</ul>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/ioai-rover-tracks/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, value</code>: one row per test rover, second and coordinate.
+The id says which: <code>T002_t045_x</code> is the x position of rover T002 at second 45. <code>value</code> is in metres.</p>
+<p>The score is the <strong>mean absolute error</strong> in metres over all 36,000 rows. <strong>Lower is better.</strong> The public leaderboard uses 30 of the test rovers, the private leaderboard the other 30.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>numpy, pandas, scipy, scikit-learn and PyTorch are allowed.</li>
+<li>No external data is needed.</li>
+<li>Individual work.</li>
+<li>A CPU is enough. Good solutions run in under a minute.</li>
+<li>You may use the whole track to estimate any second, including the readings that come after it.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code> trusts the GPS. Where the GPS is empty, it repeats the last reading.
+It scores 4.58 on the public leaderboard and 4.40 on the private one. Edit the cell marked <strong>YOUR SOLUTION</strong>.</p>
+<h2>Hints</h2>
+<ol>
+<li>Measure first. On <code>train.csv</code>, how far is the GPS from the truth? Is the error the same size every time?</li>
+<li>A rover cannot jump 30 metres in one second. A reading that says it did is lying.</li>
+<li>A Bayes filter keeps a belief about where the rover is and updates it with every reading. Which belief does the
+Kalman filter keep, and how does it decide how much to trust a new reading?</li>
+<li>The filter only uses the past. You are allowed to use the future too.</li>
+<li>Speed and turning come from other sensors, with their own errors. Can you use them where the GPS is empty?</li>
+<li>Tune your numbers on the training rovers, where you know the truth.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

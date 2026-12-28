@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Find the Fake Word · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Find the Fake Word</h1><p>November Camp — Day 13 · November 27</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day13.html">← November Camp — Day 13</a></p><p><a href="https://www.kaggle.com/competitions/mock-find-the-fake-word">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/mock-find-the-fake-word/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Find the one word a language model swapped into each sentence.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">8,000</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>Every sentence in this competition is a real English sentence from an article, with one change: <strong>exactly one
+word was swapped for a fake word</strong>. A computer program that knows English well hid the word and suggested other
+words that could fit in its place. One of those suggestions was put into the sentence.</p>
+<p>The fake word usually fits the grammar. But the sentence is less natural with it. Example:</p>
+<blockquote>
+<p>Punctelia nashii is a species of foliose lichen in the <strong>name</strong> Parmeliaceae.</p>
+</blockquote>
+<p>Here the real word was &quot;family&quot;. This one is easy for a person. Many others are harder, for example:</p>
+<blockquote>
+<p>In the 1930s, Lewis took part in the Federal Art <strong>Survey</strong> run by the Works Progress Administration.</p>
+</blockquote>
+<p>(the real word was &quot;Project&quot;). You need a model that understands what the whole sentence is about.</p>
+<p><strong>Your answer:</strong> for every test sentence, the position of the fake word.</p>
+<h2>Data overview</h2>
+<ul>
+<li><strong>40,000 train sentences</strong>, each with the position of its fake word.</li>
+<li><strong>8,000 test sentences</strong>, without the answer. They come from other articles than the train sentences.</li>
+</ul>
+<p>How the positions work:</p>
+<ol>
+<li>Split the sentence on single spaces: <code>words = sentence.split(&quot; &quot;)</code>.</li>
+<li>The answer (<code>label</code>) is the index of the fake word in <code>words</code>. The first word has index 0.</li>
+<li>A sentence has 12 to 30 words, so the answer is a whole number from 1 to 29.</li>
+</ol>
+<p>What we promise about the fake word:</p>
+<ul>
+<li>Every sentence has exactly one fake word. All other words are the original ones.</li>
+<li>The fake word is never the first word.</li>
+<li>The fake word is made of letters only (a-z, A-Z). If the original word had punctuation stuck to its end (like a
+comma or a full stop), the fake word has the same punctuation: <code>&quot;city,&quot;</code> can become <code>&quot;town,&quot;</code>.</li>
+<li>The fake word starts with a capital letter if and only if the original word did.</li>
+<li>The fake word is a real word (no made-up words, no spelling mistakes). It is not just another form of the
+original (not the plural, not the same word with a different ending).</li>
+</ul>
+<h2>How to load the files</h2>
+<pre><code class="language-python">import glob
+import pandas as pd
+
+DATA = &quot;/kaggle/input/mock-find-the-fake-word&quot;
+def find(name):
+    hits = sorted(glob.glob(f&quot;{DATA}/**/{name}&quot;, recursive=True)) or sorted(glob.glob(f&quot;/kaggle/input/**/{name}&quot;, recursive=True))
+    return hits[0]
+train = pd.read_csv(find(&quot;train.csv&quot;))     # id, sentence, label
+test = pd.read_csv(find(&quot;test.csv&quot;))       # id, sentence
+
+words = train.sentence[0].split(&quot; &quot;)
+print(words[train.label[0]])               # the fake word of the first train sentence
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td><code>id, sentence, label</code></td>
+<td>40,000</td>
+<td>train sentences; <code>label</code> is the index of the fake word</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>id, sentence</code></td>
+<td>8,000</td>
+<td>test sentences, each with one fake word</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, label</code></td>
+<td>8,000</td>
+<td>the submission format (the baseline answer)</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>loads the data, shows some fake words, writes a valid submission (no model)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/mock-find-the-fake-word/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, label</code> and one row for every row of <code>test.csv</code>. <code>label</code> is a whole number:
+the index of the fake word in <code>sentence.split(&quot; &quot;)</code>.</p>
+<p>The score is <strong>accuracy</strong>: the share of test sentences where you found the fake word. Higher is better. The
+leaderboard shows it as a fraction (0.60 means 60%).</p>
+<p>The public leaderboard uses 30% of the test sentences (chosen at random). The private leaderboard uses the other
+70% and decides the final ranking. Choose your final submissions yourself.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>Individual work. No help from other people.</li>
+<li>No LLM assistants, chatbots or code copilots (ChatGPT, Gemini, Copilot, Claude and the like).</li>
+<li>No generative LLMs and no LLM APIs (no GPT, Llama, Gemini, Qwen and the like).</li>
+<li>No external data: no other text datasets, and no looking up the test sentences on the internet or by hand.</li>
+<li>Allowed models:
+<ul>
+<li>anything from scikit-learn, trained on the given data;</li>
+<li>pretrained text encoders from Hugging Face <strong>up to base size</strong>: BERT (for example <code>bert-base-cased</code>,
+<code>bert-base-uncased</code>), RoBERTa (<code>roberta-base</code>, <code>distilroberta-base</code>), DistilBERT, ELECTRA small or base
+(<code>google/electra-small-discriminator</code>, <code>google/electra-base-discriminator</code>) and <code>microsoft/deberta-v3-base</code>.
+You may use them frozen or fine-tune them, also with their masked-language-model heads.</li>
+</ul>
+</li>
+<li>Work in Kaggle Notebooks. A GPU is available. Internet is on, so you can download the allowed models.</li>
+</ul>
+<h2>Baseline</h2>
+<p>The baseline is the sample submission: every test sentence gets the same answer, index 7, which is the most
+common answer in train. It is right only when the fake word happens to be at that index.</p>
+<p>It scores <strong>0.058</strong> on the public leaderboard and <strong>0.060</strong> on the private one.</p>
+<h2>Hints</h2>
+<ol>
+<li>Do not guess from the position. The fake word can be almost anywhere, so you must look at the words.</li>
+<li>A model that reads a sentence with one word hidden can tell you how well each word fits its place. Hide the
+words one at a time. Which word is the most surprising? Compare each word with the word the model likes best
+in that place.</li>
+<li>A rare word is not the same as a fake word. Compare how well a word fits <em>here</em> with how common it is anywhere.</li>
+<li>Some pretrained models were trained to spot replaced words. Read about how ELECTRA was trained.</li>
+<li>Train a model that gives one score per word and compare the words <em>inside</em> one sentence: exactly one of them is
+the answer. Tokenizers cut long words into pieces; use the first piece of each word.</li>
+<li>Keep some train sentences aside to measure your ideas before you submit.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

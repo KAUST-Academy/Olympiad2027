@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Blackout Run · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Blackout Run</h1><p>December Camp — Day 6 · December 26</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../december-camp/day6.html">← December Camp — Day 6</a></p><p><a href="https://www.kaggle.com/competitions/iaio-blackout-run">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/iaio-blackout-run/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Choose the best move in every cell of a slippery grid. Maximize the expected discounted reward.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,action</code></td>
+<td style="text-align:right">3,000</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p><strong>Pick one move for every row of test.csv.</strong> Choose the direction that gives the highest expected total discounted reward from that cell.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Up</td>
+<td>Right</td>
+<td>Down</td>
+<td>Left</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row is a possible starting cell. You submit one integer per cell. You never need to submit a path or predict a score.</p>
+<p><strong>Quick start.</strong> Run <code>starter.ipynb</code>. It creates submission.csv and draws your moves as arrows. Change the cell marked YOUR SOLUTION to beat the baseline.</p>
+<h2>How the game works</h2>
+<p>A robot is stuck in a building during a blackout. Each board is a 6 by 6 grid. There are two exits and four hazards.</p>
+<ul>
+<li>Reach the main exit G for <strong>+20</strong> or the alternative E for <strong>+12</strong>. Either ends the game.</li>
+<li>Fall into a hazard X for <strong>−12</strong> and the game ends.</li>
+<li>A normal move costs a small amount of energy. Hitting a wall leaves you in place and still costs energy.</li>
+</ul>
+<p>The floor is slippery. You choose a direction, but the robot may slide left or right of that direction. The exact chances and rewards are in transitions.csv for every cell and move. Use the reward shown in each row exactly once.</p>
+<p>After a nonterminal move you get to choose again from the cell you actually reached. There is no fixed move limit. A reward earned one move later counts gamma times as much. Each board has its own gamma.</p>
+<h2>One real example</h2>
+<p>At cell 1 on board 0 you choose RIGHT. These three rows describe what might happen.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Chance</th>
+<th>Outcome</th>
+<th>Reward</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>84%</td>
+<td>Exit and finish</td>
+<td>+12</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>Stay in cell 1</td>
+<td>−0.534</td>
+</tr>
+<tr>
+<td>6%</td>
+<td>Slide to cell 7</td>
+<td>−0.534</td>
+</tr>
+</tbody>
+</table></div>
+<p>The expected reward for just this move is 0.84 × 12 − 0.16 × 0.534 = <strong>9.99456</strong>. The robot still gets future moves if it lands in cell 1 or 7.</p>
+<p>The optimal action for this training cell is RIGHT, so its label is <strong>1</strong>. In another cell, taking a small loss now can be worth it if the next move leads to a better exit.</p>
+<h2>Files</h2>
+<ul>
+<li><strong>train.csv</strong> contains 1,200 cells on 40 practice boards. The action column gives the optimal move. Use it to check your code.</li>
+<li><strong>test.csv</strong> contains 3,000 cells on 100 new boards. Predict action for each row.</li>
+<li><strong>transitions.csv</strong> gives all possible outcomes for every move on both sets of boards. The probabilities are exact.</li>
+<li><strong>sample_submission.csv</strong> has the required IDs. Replace the zeros with your chosen moves.</li>
+<li><strong>starter.ipynb</strong> runs on CPU. Use it with the competition data on Kaggle or run it beside the four CSV files.</li>
+</ul>
+<h3>Cell columns</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>Unique cell ID across all boards. Use this to look up moves.</td>
+</tr>
+<tr>
+<td>board</td>
+<td>Which grid the cell belongs to</td>
+</tr>
+<tr>
+<td>row, col</td>
+<td>Coordinates from 0 to 5, starting in the top left</td>
+</tr>
+<tr>
+<td>gamma</td>
+<td>Discount factor for that board</td>
+</tr>
+<tr>
+<td>layout</td>
+<td>The 36 cells in row order, six characters per row. A dot is playable, G and E are exits, X is a hazard.</td>
+</tr>
+<tr>
+<td>action</td>
+<td>Correct direction, provided in train.csv only</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Transition columns</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>Current cell</td>
+</tr>
+<tr>
+<td>action</td>
+<td>Direction you choose</td>
+</tr>
+<tr>
+<td>prob</td>
+<td>Probability of this outcome</td>
+</tr>
+<tr>
+<td>next_id</td>
+<td>Cell reached. A value of −1 means the episode ends.</td>
+</tr>
+<tr>
+<td>reward</td>
+<td>Immediate points for this outcome, including any movement cost</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each pair of id and action has three possible outcomes. Include all three rows even if two lead to the same cell. The probabilities for each pair sum to 1. A terminal outcome gives its listed reward and zero future value.</p>
+<h2>Submission and evaluation</h2>
+<p>Upload <strong>submission.csv</strong> with exactly 3,000 rows in sample order and columns <strong>id,action</strong>. The following example shows the format with illustrative predictions.</p>
+<pre><code class="language-csv">id,action
+4000,1
+4001,0
+4002,3
+</code></pre>
+<p>Kaggle measures <strong>accuracy</strong>, the fraction of test cells where your move matches the optimal move. Higher is better. Each cell has one best action. The public leaderboard uses 35 complete boards. The other 65 determine the final ranking.</p>
+<h2>Where to start</h2>
+<ol>
+<li>Check the baseline arrows against the correct arrows on board 0. Find a cell where the robot keeps bumping into a wall.</li>
+<li>Give a move credit for what happens after it. For each outcome, add gamma times the value of the next cell to the immediate reward. Average these totals using the probabilities.</li>
+<li>Pick the best move at each cell. Try another sweep using the values you just found. How does your accuracy on the practice boards change?</li>
+</ol>
+<p>You can solve the whole task with the value iteration from the lecture. No neural network or GPU is required.</p>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

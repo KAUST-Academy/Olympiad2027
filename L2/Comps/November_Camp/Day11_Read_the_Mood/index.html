@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Read the Mood · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Read the Mood</h1><p>November Camp — Day 11 · November 25</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day11.html">← November Camp — Day 11</a></p><p><a href="https://www.kaggle.com/competitions/nlp2-read-the-mood">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/nlp2-read-the-mood/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Sad, happy, angry or scared? Teach a model to read the feeling in a message.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">4,001</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>People write short messages on social media every day: &quot;i feel so alone tonight&quot;, &quot;i am thrilled about the trip&quot;.
+Most of them show a feeling. A reader can often tell the feeling from a few words.</p>
+<p>Your job is to build a model that reads one short message and says which of <strong>6 emotions</strong> it shows.</p>
+<p>This is <strong>text classification</strong>: one short English text in, one of six labels out.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>label</th>
+<th>emotion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>sadness</td>
+</tr>
+<tr>
+<td>1</td>
+<td>joy</td>
+</tr>
+<tr>
+<td>2</td>
+<td>love</td>
+</tr>
+<tr>
+<td>3</td>
+<td>anger</td>
+</tr>
+<tr>
+<td>4</td>
+<td>fear</td>
+</tr>
+<tr>
+<td>5</td>
+<td>surprise</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Data overview</h2>
+<ul>
+<li><strong>13,999 train messages</strong> with the label.</li>
+<li><strong>4,001 test messages</strong> without the label.</li>
+</ul>
+<p>All messages are in English and in lower case, with letters and spaces only (no punctuation). Most have 10 to 30
+words. The emotions are not equally common: joy (34%) and sadness (29%) are frequent, surprise (4%) is rare. The
+test messages have the same mix. No message appears twice, and no message appears in both train and test. The ids
+are random: the number in an id and the order of the rows say nothing about the label.</p>
+<h2>How to load the files</h2>
+<pre><code class="language-python">import glob
+import pandas as pd
+
+DATA = &quot;/kaggle/input/nlp2-read-the-mood&quot;
+find = lambda name: sorted(glob.glob(f&quot;{DATA}/**/{name}&quot;, recursive=True))[0]
+train = pd.read_csv(find(&quot;train.csv&quot;))        # id, text, label
+test = pd.read_csv(find(&quot;test.csv&quot;))          # id, text
+
+NAMES = [&quot;sadness&quot;, &quot;joy&quot;, &quot;love&quot;, &quot;anger&quot;, &quot;fear&quot;, &quot;surprise&quot;]
+row = train.iloc[0]
+print(row.text, &quot;-&gt;&quot;, NAMES[row.label])
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td><code>id, text, label</code></td>
+<td>13,999</td>
+<td>train messages with their label (0 to 5, see the table above)</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>id, text</code></td>
+<td>4,001</td>
+<td>test messages, you predict the label</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, label</code></td>
+<td>4,001</td>
+<td>the submission format (every message gets label 1, joy)</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>loads the data and writes a valid submission (no model)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/nlp2-read-the-mood/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, label</code> and one row for every test message. <code>label</code> is a whole number from
+<code>0</code> to <code>5</code>.</p>
+<p>The score is <strong>accuracy</strong>: the share of test messages with the right label. Higher is better. The leaderboard
+shows it as a fraction (0.85 means 85%).</p>
+<p>The public leaderboard uses 30% of the test messages. The private leaderboard uses the other 70% and decides the
+final ranking. Both parts have the same mix of emotions. Choose your final submissions yourself.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>Individual work. No help from other people.</li>
+<li>No LLM assistants, chatbots or code copilots (ChatGPT, Gemini, Copilot, Claude and the like).</li>
+<li>No external data: no other messages or text datasets of any kind, and no labelling of test messages by hand.</li>
+<li>No generative LLMs and no LLM APIs (no GPT, Llama, Gemini, Qwen and the like), also not to label, rewrite or
+create text.</li>
+<li>Allowed models:
+<ul>
+<li>anything from scikit-learn (for example TF-IDF, logistic regression, naive Bayes, SVM, trees), trained on the
+given data;</li>
+<li>pretrained text encoders from Hugging Face <strong>up to base size</strong> (about 125 million parameters or fewer):
+BERT-family models (for example <code>bert-base-uncased</code>, <code>distilbert-base-uncased</code>, <code>roberta-base</code>,
+<code>distilroberta-base</code>, <code>google/electra-small-discriminator</code>) and sentence-transformers models (for example
+<code>sentence-transformers/all-MiniLM-L6-v2</code>, <code>sentence-transformers/all-mpnet-base-v2</code>). You may use them frozen
+or fine-tune them on the train messages.</li>
+<li>Not allowed: models that were already fine-tuned to detect emotions or sentiment.</li>
+</ul>
+</li>
+<li>Work in Kaggle Notebooks. A GPU is available. Internet is on, so you can download the allowed models.</li>
+</ul>
+<h2>Baseline</h2>
+<p>The baseline is the sample submission: it gives every test message the most common training label, <code>1</code> (joy,
+4,734 of the 13,999 train messages).</p>
+<p>It scores <strong>0.3383</strong> on the public leaderboard and <strong>0.3381</strong> on the private one.</p>
+<h2>Hints</h2>
+<ol>
+<li>Start simple. Turn every message into word counts or TF-IDF numbers and train a logistic regression. How good
+is it? Which words get the largest weights for each emotion? Do they make sense?</li>
+<li>Keep a validation set (part of the train messages) and use it to choose your settings. The public leaderboard
+has only 1,200 messages, and the private leaderboard decides the ranking.</li>
+<li>Do pairs of words (bigrams) help? Do pieces of words (character n-grams) help?</li>
+<li>Look at the confusion matrix. Which emotions does your model mix up? Love and joy? Fear and surprise? Why?</li>
+<li>A pretrained sentence encoder turns every message into a vector. A logistic regression on these vectors is fast
+to try. Is it better or worse than TF-IDF? Can you average the two models?</li>
+<li>Fine-tuning a small pretrained transformer on the train messages can beat both. Use the GPU, start with a small
+model and 1-3 epochs, and watch the validation accuracy after every epoch.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>The Shuffled Photo · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>The Shuffled Photo</h1><p>November Camp — Day 9 · November 23</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day9.html">← November Camp — Day 9</a></p><p><a href="https://www.kaggle.com/competitions/cv1-the-shuffled-photo">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/cv1-the-shuffled-photo/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>Every photo was cut into 9 tiles and shuffled. Put every tile back where it belongs.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,label</code></td>
+<td style="text-align:right">18,000</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>Someone cut every photo into 9 square tiles, threw away thin strips between them, and shuffled the tiles. Your job
+is to put every tile back where it belongs.</p>
+<p>To do that, a model must understand photos: the sky is above the street, a head is above a body, a table edge
+continues from one tile to the next. This puzzle is also a famous way to teach a network to see without any human
+labels, because the right answer comes for free from the photo itself.</p>
+<h2>Data overview</h2>
+<ul>
+<li><strong>2,950 train puzzles</strong> with the answer for every tile, and the <strong>original photos</strong> they were cut from.</li>
+<li><strong>2,000 test puzzles</strong> without the answer. They come from other photos.</li>
+</ul>
+<p>The photos are real, everyday photos: streets, rooms, people, animals, food, sport. Every photo shows the right way
+up.</p>
+<h2>How a puzzle is made</h2>
+<ol>
+<li>
+<p>The photo is resized and cut to 192 x 192 pixels.</p>
+</li>
+<li>
+<p>It is split into a 3 x 3 grid of cells, 64 x 64 pixels each. The cells are numbered 0 to 8, row by row:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+</tr>
+<tr>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>From every cell, a tile of <strong>56 x 56</strong> pixels is cut at a random place inside the cell. So between two
+neighbouring tiles, a strip of 0 to 16 pixels of the photo is missing: the edges do not touch exactly.</p>
+</li>
+<li>
+<p>The 9 tiles are shuffled and placed in a 3 x 3 grid of <strong>slots</strong>, with 4 pixels of grey between them. The puzzle
+image is 176 x 176 pixels. Slots are numbered 0 to 8 in the same way as the cells.</p>
+</li>
+</ol>
+<p>Slot k is at row <code>k // 3</code>, column <code>k % 3</code>, and its top-left pixel is at <code>x = (k % 3) * 60</code>, <code>y = (k // 3) * 60</code>.</p>
+<p><strong>Your answer:</strong> for every slot of every test puzzle, the number of the cell (0 to 8) that its tile came from.</p>
+<p>The 9 answers of one puzzle always use each cell number exactly once.</p>
+<h2>How to load the files</h2>
+<p>Kaggle may show the zip files as folders of photos or as zip files. This code works for both. The ids of the train
+and test puzzles never repeat.</p>
+<pre><code class="language-python">import os, io, glob, zipfile
+import numpy as np, pandas as pd
+from PIL import Image
+
+DATA = &quot;/kaggle/input/cv1-the-shuffled-photo&quot;
+find = lambda name: sorted(glob.glob(f&quot;{DATA}/**/{name}&quot;, recursive=True) or glob.glob(f&quot;/kaggle/input/**/{name}&quot;, recursive=True))[0]
+train = pd.read_csv(find(&quot;train.csv&quot;))        # id = puzzle_slot, label = cell 0..8
+test = pd.read_csv(find(&quot;test.csv&quot;))          # id = puzzle_slot
+ROOT = os.path.dirname(find(&quot;train.csv&quot;))
+
+def photo_loader(folder):
+    &quot;&quot;&quot;load(id) -&gt; PIL image, for train_photos, train_puzzles or test_puzzles.&quot;&quot;&quot;
+    jpgs = glob.glob(f&quot;{ROOT}/**/{folder}/**/J*.jpg&quot;, recursive=True) + glob.glob(f&quot;{ROOT}/**/{folder}/J*.jpg&quot;, recursive=True)
+    if jpgs:                                   # Kaggle unpacked the zip into a folder
+        paths = {os.path.basename(p)[:-4]: p for p in jpgs}
+        return lambda i: Image.open(paths[i]).convert(&quot;RGB&quot;)
+    z = zipfile.ZipFile(find(f&quot;{folder}.zip&quot;)) # the zip file itself
+    names = {os.path.basename(n)[:-4]: n for n in z.namelist() if n.endswith(&quot;.jpg&quot;)}
+    return lambda i: Image.open(io.BytesIO(z.read(names[i]))).convert(&quot;RGB&quot;)
+
+load_train_photo = photo_loader(&quot;train_photos&quot;)
+load_train_puzzle = photo_loader(&quot;train_puzzles&quot;)
+load_test_puzzle = photo_loader(&quot;test_puzzles&quot;)
+
+TILE, GAP = 56, 4
+def tiles_of_puzzle(im):
+    a = np.asarray(im)
+    return [a[(k // 3) * (TILE + GAP):(k // 3) * (TILE + GAP) + TILE,
+              (k % 3) * (TILE + GAP):(k % 3) * (TILE + GAP) + TILE] for k in range(9)]
+</code></pre>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>columns</th>
+<th>rows</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train.csv</code></td>
+<td><code>id, label</code></td>
+<td>26,550</td>
+<td>one row per slot of a train puzzle: <code>J01234_5</code> is slot 5 of puzzle <code>J01234</code>; <code>label</code> is its cell</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td><code>id</code></td>
+<td>18,000</td>
+<td>one row per slot of a test puzzle</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td><code>id, label</code></td>
+<td>18,000</td>
+<td>the submission format (every tile stays in its slot)</td>
+</tr>
+<tr>
+<td><code>train_puzzles.zip</code></td>
+<td></td>
+<td>2,950 images</td>
+<td><code>train_puzzles/J01234.jpg</code>, 176 x 176 shuffled puzzles, 51 MB</td>
+</tr>
+<tr>
+<td><code>train_photos.zip</code></td>
+<td></td>
+<td>2,950 images</td>
+<td><code>train_photos/J01234.jpg</code>, the original 192 x 192 photo of every train puzzle, 58 MB</td>
+</tr>
+<tr>
+<td><code>test_puzzles.zip</code></td>
+<td></td>
+<td>2,000 images</td>
+<td><code>test_puzzles/J01234.jpg</code>, 176 x 176 shuffled puzzles, 35 MB</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>loads the data, cuts a puzzle into tiles, writes a valid submission (no model)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/cv1-the-shuffled-photo/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, label</code> and one row for every row of <code>test.csv</code>. <code>label</code> is a whole number
+from 0 to 8: the cell the tile in that slot came from.</p>
+<p>The score is <strong>accuracy</strong>: the share of tiles that you put back in the right cell. Higher is better. The
+leaderboard shows it as a fraction (0.62 means 62% of the tiles).</p>
+<p>The public leaderboard uses 30% of the test puzzles (all 9 slots of a puzzle are always in the same part). The
+private leaderboard uses the other 70% and decides the final ranking. Choose your final submissions yourself.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>Individual work. No help from other people.</li>
+<li>No LLM assistants, chatbots or code copilots (ChatGPT, Gemini, Copilot, Claude and the like).</li>
+<li>No external data: no other photos or datasets, and no solving test puzzles by hand.</li>
+<li>You <strong>may</strong> make as many new puzzles as you like from the train photos. That is part of the game.</li>
+<li>Allowed pretrained models:
+<ul>
+<li>ImageNet-pretrained models from torchvision or timm;</li>
+<li>the image encoders of DINOv2 models (for example <code>facebook/dinov2-small</code>) and of CLIP models (for example
+<code>openai/clip-vit-base-patch32</code>) from Hugging Face.</li>
+</ul>
+</li>
+<li>Work in Kaggle Notebooks. A GPU is available. Internet is on, so you can download the allowed models.</li>
+</ul>
+<h2>Baseline</h2>
+<p>The baseline is the sample submission: every tile stays in its slot. A tile is in the right place by luck about one
+time in nine.</p>
+<p>It scores <strong>0.113</strong> on the public leaderboard and <strong>0.107</strong> on the private one.</p>
+<h2>Hints</h2>
+<ol>
+<li>Some tiles tell you their row on their own: sky, ceilings, floors, roads. How could a classifier learn &quot;which
+cell is this tile from?&quot;, and where do you get the training examples?</li>
+<li>Some tiles tell you nothing alone, but they fit their neighbour: a line or a colour continues across the gap.
+How can you measure how well two tiles fit side by side, or one above the other?</li>
+<li>Every puzzle uses each cell exactly once. Predicting each tile alone can give two tiles the same cell. How can
+you choose the best full answer for the 9 tiles together? (There are 9! = 362,880 orders. That is not too many
+for a computer.)</li>
+<li>Your 2,950 train photos can give you far more than 2,950 puzzles.</li>
+<li>Check your ideas on train puzzles that your model did not learn from, before you submit.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

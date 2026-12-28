@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Lost in the Fog · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Lost in the Fog</h1><p>November Camp — Day 6 · November 19</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day6.html">← November Camp — Day 6</a></p><p><a href="https://www.kaggle.com/competitions/lost-in-the-fog">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/lost-in-the-fog/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>200 foggy corridors with mirror cells. The best policy is a biased coin: find the best probability of stepping right for each corridor.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,p_right</code></td>
+<td style="text-align:right">200</td>
+<td>Mean absolute error · lower is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A walker stands in a narrow corridor. The exit is at the right end. The fog is so thick that the walker cannot see
+where it is: <strong>every cell looks the same</strong>.</p>
+<p>Some cells are <strong>mirror cells</strong>. In a mirror cell the two actions are switched: &quot;left&quot; moves right and &quot;right&quot; moves
+left. The walker cannot see which cells are mirrors either.</p>
+<p>There are 200 different corridors (&quot;worlds&quot;). In all of them, &quot;always right&quot; gets stuck and &quot;always left&quot; gets stuck.
+The only way out is to <strong>flip a coin</strong> in every step. But a fair coin is not the best coin.</p>
+<p>Your job: for each world, find the best coin. That is one number, <code>p_right</code>: the probability of choosing &quot;right&quot;.</p>
+<h2>Game rules</h2>
+<ul>
+<li>A world is a row of <code>n_cells</code> cells, numbered 0 (left end) to <code>n_cells - 1</code> (right end). There are 3 to 8 cells.</li>
+<li>The <strong>goal</strong> is the last cell. The walker starts in the cell <code>start</code>.</li>
+<li>Actions: <code>0</code> = left, <code>1</code> = right.</li>
+<li>In a <strong>normal</strong> cell, right moves one cell to the right and left moves one cell to the left.</li>
+<li>In a <strong>mirror</strong> cell the actions are switched.</li>
+<li><strong>Slip</strong>: after that, with probability <code>slip</code> the move is reversed (the floor is wet). <code>slip</code> is between 0 and 0.15.</li>
+<li>A move to the left in cell 0 leaves the walker in cell 0. There is a wall.</li>
+<li>Every step gives the reward <strong>-1</strong>. The episode ends at the goal, or after <code>step_limit</code> steps.</li>
+<li>The return of an episode is the sum of its rewards, without discount: minus the number of steps.</li>
+<li>The walker sees nothing. Its observation is always 0. So it must do the same thing in every step:
+choose right with probability <code>p_right</code> and left with probability <code>1 - p_right</code>.</li>
+<li>The best <code>p_right</code> is the one with the highest <strong>expected return</strong> from the start.</li>
+</ul>
+<p>Nothing is hidden. Every world is fully described in <code>worlds.csv</code>, and <code>fog.py</code> is the simulator the organisers use.</p>
+<h2>A small example by hand</h2>
+<p>Four cells. Start in cell 0. Cell 1 is a mirror. No slip. Step limit 60.</p>
+<pre><code>cell     0        1        2        3
+       start    mirror   normal    goal
+</code></pre>
+<ul>
+<li><strong>Always right</strong>: 0 -&gt; 1. In cell 1 &quot;right&quot; moves left: back to 0. Then 1, 0, 1, 0, ... The return is -60.</li>
+<li><strong>Always left</strong>: the walker bumps into the wall in cell 0 for ever. The return is -60.</li>
+<li><strong>A fair coin</strong> (<code>p_right</code> = 0.5): the walker gets out sooner or later. The expected return is -12.0.</li>
+<li><code>p_right</code> = 0.25 gives -18.3 and <code>p_right</code> = 0.75 gives -13.3. So the best coin is somewhere in between,
+and it is not exactly 0.5.</li>
+</ul>
+<p>A table of action values would have one row, because there is only one observation. It would say &quot;right is better&quot;
+or &quot;left is better&quot;. Both answers give -60.</p>
+<h2>How to use fog.py</h2>
+<pre><code class="language-python">import pandas as pd
+from fog import FogWorld
+worlds = pd.read_csv(&quot;worlds.csv&quot;)
+world = FogWorld.from_row(worlds.iloc[0], seed=0)
+obs = world.reset(); obs, reward, terminated, truncated = world.step(1)       # one step, like Gymnasium
+returns, n_right, n_left = world.run_episodes(p_right=0.6, n_episodes=1000)  # 1000 full episodes at once
+</code></pre>
+<p><code>run_episodes</code> returns three arrays with one entry per episode: the return, the number of times the walker chose
+right, and the number of times it chose left.</p>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>rows</th>
+<th>columns</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>worlds.csv</code></td>
+<td>200</td>
+<td><code>id, n_cells, start, mirrors, slip, step_limit</code></td>
+<td>one row per world</td>
+</tr>
+<tr>
+<td><code>fog.py</code></td>
+<td></td>
+<td></td>
+<td>the simulator (numpy only)</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td>200</td>
+<td><code>id, p_right</code></td>
+<td>the submission format, with <code>p_right</code> = 0.5 everywhere</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>the starting notebook</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>id</code> is <code>W001</code> to <code>W200</code>.</li>
+<li><code>mirrors</code> lists the mirror cells, separated by <code>;</code>. For example <code>1;3</code> means cells 1 and 3 are mirrors.
+Every world has at least one mirror cell.</li>
+</ul>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/lost-in-the-fog/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>. The competition also provides <a href="fog.py"><code>fog.py</code></a>, supplied with the data.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, p_right</code>, one row per world. Every <code>p_right</code> must be between 0 and 1.</p>
+<p>The score is the <strong>mean absolute error</strong> between your <code>p_right</code> and the best <code>p_right</code>. <strong>Lower is better.</strong>
+An error of 0.05 means: on average your coin is off by 5 percentage points.</p>
+<p>The organisers computed the best <code>p_right</code> of every world exactly, without playing. In every world the best value is
+well defined: the expected return drops clearly when <code>p_right</code> moves 0.1 away from it.
+The public leaderboard uses half of the worlds, the private leaderboard the other half.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>numpy, pandas, scipy, scikit-learn and PyTorch are allowed.</li>
+<li>No external data is needed. Everything is in the files.</li>
+<li>Individual work.</li>
+<li>A CPU is enough.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code> learns <code>p_right</code> with REINFORCE, the policy gradient method of the lecture. The policy has one
+parameter <code>theta</code> per world, and <code>p_right = sigmoid(theta)</code>. The setup is naive: 40 updates, 5 episodes per update,
+a fixed step size, no baseline subtraction. It runs in a few seconds.
+It scores <strong>about 0.10 on the public leaderboard and 0.12 on the private one</strong> (0.099 and 0.118 when run on Kaggle; the exact value depends on the numpy version). The sample submission (0.5 everywhere)
+scores 0.220 and 0.219. Edit the cell marked <strong>YOUR SOLUTION</strong>.</p>
+<h2>Hints</h2>
+<ol>
+<li>Why can a Q-table not solve this? How many rows would it have?</li>
+<li>The baseline's updates are very noisy. What did the lecture say about subtracting a baseline from the return?</li>
+<li>How many episodes do you need before you trust an average return? Play the same <code>p_right</code> twice and compare.</li>
+<li>Should the last update be as large as the first one? And is the very last <code>theta</code> the best answer, or could you
+use several of the last ones?</li>
+<li>A policy here is one number. How else could you search for the best one?</li>
+<li>You know all the rules of the corridor. Could you compute the expected return of a given <code>p_right</code> without
+playing at all?</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

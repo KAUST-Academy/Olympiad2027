@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Eyes on the Sky · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>Eyes on the Sky</h1><p>November Camp — Day 6 · November 19</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day6.html">← November Camp — Day 6</a></p><p><a href="https://www.kaggle.com/competitions/eyes-on-the-sky">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/eyes-on-the-sky/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>A tiny arcade game seen through pixels. Train a convolutional Q-network on logged play and choose the best move for every screen.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,action</code></td>
+<td style="text-align:right">1,500</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A basket stands at the bottom of a small screen. Things fall from the sky.
+<strong>Stars</strong> are good: catch them. <strong>Rocks</strong> are bad: keep the basket away from them.</p>
+<p>You never play this game. You get a <strong>logbook</strong>: a player pressed the buttons at random for 80,000 moves and
+recorded the screen, the button and the reward of every move.</p>
+<p>Your job: for each test observation, say <strong>which button is the best one now</strong>: left, stay or right.</p>
+<p>The state is a picture. Nobody tells you where the basket is,
+where the falling thing is, or what it is. You only get pixels.</p>
+<h2>Game rules</h2>
+<p>The screen is 20 x 20 pixels, gray values 0 to 255. Row 0 is the top, row 19 is the bottom.</p>
+<pre><code> star (good)    rock (bad)      basket (bottom row)
+   . # .          # . #
+   # # #          . # .          # # # # #
+   . # .          # . #
+</code></pre>
+<ul>
+<li><strong>Basket.</strong> 5 pixels wide, always on row 19. Actions: <code>0</code> = one column left, <code>1</code> = stay, <code>2</code> = one column right.
+At a side wall the basket does not move further.</li>
+<li><strong>Falling object.</strong> There is always exactly one. It is a 3 x 3 shape with 5 lit pixels:
+a star is a plus, a rock is an x.</li>
+<li><strong>How it moves.</strong> Every step it falls one row. It also drifts sideways: -1, 0 or +1 column per step.
+The drift of an object never changes, except at a side wall: there it bounces and drifts the other way.</li>
+<li><strong>Landing.</strong> When the centre of the object is on row 17, the next step is its last one. It makes its last
+sideways step. If its centre is then above one of the 5 basket pixels (after the basket has moved), it is caught.
+Caught or not, it disappears.</li>
+<li><strong>New object.</strong> The next screen shows a new object with its centre on row 1: random column, star or rock with
+equal chance, random drift.</li>
+<li><strong>Rewards.</strong> Catching a star: +1. Catching a rock: -1. Missing: 0.
+Pressing left or right costs 0.1 (so the reward of such a move is 0.1 lower). Staying is free.</li>
+<li><strong>No end.</strong> The game goes on forever. The best action is the one with the highest expected discounted
+return, with discount <code>gamma = 0.9</code>.</li>
+<li><strong>Noise.</strong> Every frame has 8 dim noise pixels (20 to 90) at random places. About one frame in five also has one
+bright noise pixel (180 to 255). The brightness of the object (150 to 230) and of the basket (110 to 170)
+changes from frame to frame.</li>
+</ul>
+<p>An <strong>observation</strong> is the last two frames, the older one first: shape <code>(2, 20, 20)</code>.</p>
+<h2>What you know</h2>
+<p>Given: the rules above, the logbook, and the test observations.</p>
+<p>Hidden: the numbers behind the pixels (the column of the basket, the position, the drift and the kind of the
+object), and of course the best actions.</p>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>content</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logbook.npz</code></td>
+<td><code>frames</code> (40, 2002, 20, 20) uint8, <code>action</code> (40, 2000) uint8, <code>reward</code> (40, 2000) float32</td>
+<td>40 episodes of the random player, 2,000 logged moves each</td>
+</tr>
+<tr>
+<td><code>test.npz</code></td>
+<td><code>id</code> (1500,) text, <code>obs</code> (1500, 2, 20, 20) uint8</td>
+<td>the observations to answer</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td>1,500 rows: <code>id, action</code></td>
+<td>the submission format (all <code>1</code> = stay)</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td>the starting notebook</td>
+</tr>
+</tbody>
+</table></div>
+<p>The frames are stored once. Move <code>t</code> of episode <code>e</code>:</p>
+<ul>
+<li>the player saw <code>frames[e, t]</code> and <code>frames[e, t + 1]</code>,</li>
+<li>pressed <code>action[e, t]</code> and got <code>reward[e, t]</code>,</li>
+<li>and then saw <code>frames[e, t + 1]</code> and <code>frames[e, t + 2]</code>.</li>
+</ul>
+<pre><code class="language-python">import numpy as np
+log = np.load(&quot;logbook.npz&quot;)
+frames, action, reward = log[&quot;frames&quot;], log[&quot;action&quot;], log[&quot;reward&quot;]
+e, t = 3, 100                                                # episode 3, move 100
+obs, next_obs = frames[e, t:t + 2], frames[e, t + 1:t + 3]   # each has shape (2, 20, 20)
+test = np.load(&quot;test.npz&quot;); ids, test_obs = test[&quot;id&quot;], test[&quot;obs&quot;]
+</code></pre>
+<ul>
+<li>The random player repeats its last button half of the time. Otherwise it picks one of the three at random.</li>
+<li>An episode is just one long recording. Nothing special happens at its end, so there is no <code>done</code> flag.</li>
+<li>The rewards in the logbook are -1.1, -1, -0.1, 0, 0.9 and 1. Most moves give 0 or -0.1: an object lands only
+every 17 steps.</li>
+<li>In every test observation both frames show the same object (it is on its second row or lower), and one action
+is clearly better than the other two. Left, stay and right are the answer equally often.</li>
+<li>The id is only a name: <code>F00417</code> is test observation number 417.</li>
+</ul>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/eyes-on-the-sky/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, action</code>, one row per test observation. <code>action</code> is <code>0</code> (left), <code>1</code> (stay)
+or <code>2</code> (right).</p>
+<p>The score is <strong>accuracy</strong>: the share of observations where your action is the best one. The Kaggle leaderboard
+shows it as a fraction (0.75 means 75%). Guessing gives 33%.
+The public leaderboard uses half of the test observations, the private leaderboard the other half.</p>
+<h2>Competition rules</h2>
+<ul>
+<li>numpy, pandas, scikit-learn and PyTorch are allowed.</li>
+<li>No external data is needed. Everything is included in this folder.</li>
+<li>Individual work.</li>
+<li>A GPU is available on Kaggle, but a CPU is enough.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code> is the DQN of the lecture in its weakest form. A small CNN reads the two frames and gives
+three numbers, one Q-value per action. The logbook is the replay memory: the notebook takes random batches of
+logged moves and moves <code>Q(observation, action)</code> toward <code>reward + 0.9 * max Q(next observation)</code>.
+It does only 3,000 steps and it has <strong>no target network</strong>. It runs in about one minute on a CPU.
+It scores about 0.6: 0.623 on the public leaderboard and 0.615 on the private one when run on Kaggle. The exact value changes a little from run to run.
+Edit the cell marked <strong>YOUR SOLUTION</strong>. The knobs are its first lines.</p>
+<h2>Hints</h2>
+<ol>
+<li>Why two frames? What can you not know from one frame?</li>
+<li>What should the network output? How many numbers? What is the answer for a test observation?</li>
+<li>The baseline trains for very few steps. What happens with more? Look at the loss, but do not trust it alone.</li>
+<li>The baseline has no target network. What does a target network change? How often should it be copied?</li>
+<li>A star and a rock at the same place need opposite moves. Can your network tell them apart?
+Does anything in your network blur small shapes?</li>
+<li>Pressing a button costs 0.1. When is &quot;stay&quot; the best action? When is it too late to stay?</li>
+<li>Rewards are rare in the logbook. How many moves have a reward of +1 or -1 in them? What does the network learn
+from all the others?</li>
+<li>There are no answers to test on. But you know the rules: you can write the game yourself, play it, and test
+your method where you know the truth.</li>
+<li>The game looks the same in a mirror. Can a logged move tell you something about its mirror image?</li>
+<li>You could also find the basket and the object with classic computer vision, turn each observation into a few
+numbers, and use a table. Would that be easier? What could go wrong?</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>The Alien Library · Level 2 · AI Olympiad Training 2027</title>
+  <link href="../../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../../assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+  <link href="../../../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../../../assets/css/style.css" rel="stylesheet">
+  <style>
+    .logo img.co-brand { height: 62px; width: auto; }
+    .logo-divider { display: inline-block; width: 1px; height: 54px; background: rgba(255,255,255,0.5); margin: 0 18px 0 16px; }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/camps.css">
+</head>
+
+<body>
+
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+      <div class="logo me-auto d-flex align-items-center">
+        <a href="../../../index.html">
+          <img class="co-brand" src="../../../assets/img/mawhiba_white.png" alt="Mawhiba">
+        </a>
+        <span class="logo-divider"></span>
+        <a href="../../../index.html">
+          <img src="../../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../../index.html">Home</a></li>
+          <li class="nav-drop">
+            <a href="#" class="nav-drop-toggle active" role="button" aria-haspopup="true" aria-expanded="false">Camps<i class="bi bi-chevron-down"></i></a>
+            <ul class="nav-drop-menu">
+              <li><a href="../../../november-camp/index.html">November Camp</a></li>
+              <li><a href="../../../december-camp/index.html">December Camp</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button type="button" aria-controls="navbar" aria-expanded="false" aria-label="Menu" class="bi bi-list mobile-nav-toggle border-0 bg-transparent"></button>
+      </nav>
+    </div>
+  </header>
+
+<main id="main"><div class="breadcrumbs animate-up"><div class="container"><h1>The Alien Library</h1><p>November Camp — Day 1 · November 14</p></div></div><div class="reading"><p class="mb-4"><a class="crumb-link" href="../../../november-camp/day1.html">← November Camp — Day 1</a></p><p><a href="https://www.kaggle.com/competitions/the-alien-library">Competition on Kaggle</a> · <a href="https://www.kaggle.com/competitions/the-alien-library/data">Data files</a> · <a href="starter.ipynb" download>Starter notebook</a> · <a href="sample_submission.csv" download>Sample submission</a></p>
+<p>A library in an unknown language, no dictionary and no labels. Learn the language from raw text and fill the missing word in each damaged sentence.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Submission</th>
+<th style="text-align:right">Rows</th>
+<th>Scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,answer</code></td>
+<td style="text-align:right">6,000</td>
+<td>Accuracy · higher is better</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Task</h2>
+<p>A library written in an unknown language has been found. Nobody can translate it. There is no dictionary and no teacher. All we have is the raw text: 300,000 sentences.</p>
+<p>Some pages are damaged. In each damaged sentence <strong>one word is missing</strong>, and for each gap there are <strong>five candidate words</strong>. Choose the right one.</p>
+<p>There are no labels to learn from. The only way to do well is to learn the patterns of the language from the raw text itself. This is <strong>self-supervised learning</strong>.</p>
+<h2>Worked example</h2>
+<pre><code>sentence:   miko tasu ____ bero lan .
+option_a:   kelu
+option_b:   moraf
+option_c:   tisandu
+option_d:   ravo
+option_e:   supin
+answer:     C
+</code></pre>
+<p>The full sentence was <code>miko tasu tisandu bero lan .</code></p>
+<h2>About the language</h2>
+<p>It is a real human language in disguise: the patterns you find are real patterns.</p>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>rows</th>
+<th>columns</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>corpus.txt</code></td>
+<td>300,000</td>
+<td>one sentence per line</td>
+<td>the library: raw text, words separated by spaces</td>
+</tr>
+<tr>
+<td><code>dev.csv</code></td>
+<td>1,000</td>
+<td><code>id, sentence, option_a, ..., option_e, answer</code></td>
+<td>damaged sentences <strong>with</strong> the answer, to test your ideas</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td>6,000</td>
+<td><code>id, sentence, option_a, ..., option_e</code></td>
+<td>damaged sentences to solve</td>
+</tr>
+<tr>
+<td><code>sample_submission.csv</code></td>
+<td>6,000</td>
+<td><code>id, answer</code></td>
+<td>the submission format</td>
+</tr>
+<tr>
+<td><code>starter.ipynb</code></td>
+<td></td>
+<td></td>
+<td>the baseline notebook</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The gap is written <code>____</code>. Each sentence has exactly one gap.</li>
+<li>The marks <code>. , ? !</code> are punctuation. Everything else is a word. There are 6,248 different words.</li>
+<li>Every word in the questions also appears in <code>corpus.txt</code>.</li>
+<li>No test or dev sentence is in <code>corpus.txt</code>.</li>
+</ul>
+<p>In a Kaggle notebook the files are under <code>/kaggle/input/</code>. The baseline notebook finds the folder by itself.</p>
+<h2>Getting started</h2>
+<p>Open <a href="starter.ipynb" download><code>starter.ipynb</code></a> in a Kaggle notebook with the <a href="https://www.kaggle.com/competitions/the-alien-library/data">competition data</a> attached. Run the cells in order. Check the IDs and column names in <code>submission.csv</code> against <a href="sample_submission.csv" download><code>sample_submission.csv</code></a>.</p>
+<h2>Submission and evaluation</h2>
+<p><code>submission.csv</code> with the columns <code>id, answer</code>, one row per test question. <code>answer</code> is one capital letter: <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code> or <code>E</code>.</p>
+<pre><code>id,answer
+te_0000,A
+te_0001,C
+...
+</code></pre>
+<h3>Scoring</h3>
+<p>The score is <strong>accuracy</strong>: the fraction of gaps filled with the right word, between 0 and 1 (0.60 means 60% correct). Higher is better. Guessing gives 0.20.</p>
+<p>The public leaderboard uses half of the test questions, the private leaderboard the other half.</p>
+<h2>Competition rules</h2>
+<ul>
+<li><strong>No pretrained models and no external text.</strong> Everything must be learned from <code>corpus.txt</code> (and <code>dev.csv</code>).</li>
+<li>numpy, scikit-learn, gensim and PyTorch are allowed.</li>
+<li>A CPU is enough. You do not need a GPU.</li>
+<li>Individual work, one account per student, no LLMs or coding assistants other than the camp assistant.</li>
+</ul>
+<h2>Baseline</h2>
+<p><code>starter.ipynb</code> is included in this folder. It counts how often each word appears in <code>corpus.txt</code> and always answers with the most frequent option. It never reads the sentence and scores about <strong>0.29</strong>. Edit the cell marked <strong>YOUR SOLUTION</strong>.</p>
+<h2>Hints</h2>
+<ol>
+<li>You can make your own practice questions from the corpus: hide a word, try to guess it. With 300,000 sentences you never run out of practice.</li>
+<li>Which words like to stand next to each other?</li>
+<li>A word is known by the company it keeps.</li>
+<li>The gap has a left side and a right side. Both sides tell you something, and so does the order of the words.</li>
+<li>The wrong options are not random. Some of them look fine next to the neighbour words but do not fit the whole sentence.</li>
+<li>Compare your ideas on <code>dev.csv</code> before you submit. Look at the questions you get wrong.</li>
+</ol>
+</div></main>  <footer id="footer">
+    <div class="container d-md-flex py-4">
+      <div class="me-md-auto text-center w-100">
+        <div class="copyright">
+          &copy; Copyright <strong><span>KAUST Academy</span></strong>. All Rights Reserved
+        </div>
+        <div class="license" style="font-size: 13px; margin-top: 8px; color: #555;">
+          Licensed under <a href="https://github.com/KAUST-Academy/Olympiad2027/blob/main/L2/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>.
+          Recording and uploading lectures online is not permitted.
+        </div>
+        <div class="credits" style="font-size: 14px; margin-top: 5px; color: #555;">
+          Original website by <strong>Sattam Altwaim</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/vendor/aos/aos.js"></script>
+  <script src="../../../assets/js/main.js"></script>
+</body>
+</html>
